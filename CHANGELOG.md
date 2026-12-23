@@ -3,7 +3,35 @@
 All notable changes to this project are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.1.0] - Unreleased
+## [0.1.1] - 2026-12-23
+
+### Added
+
+- The action `[takeitem]`, which takes a price in items.
+- `config-version` in `config.toml`.
+- The licence: Apache-2.0.
+
+### Changed
+
+- A list with a command that cannot be read runs nothing; before, the other commands ran.
+- A delayed payment or `[player]` command holds back the rest of its list.
+- `/soulmenus reload` closes the menus that were read again and refuses a second run meanwhile.
+- An `open_permission` of your own gets no default from SoulMenus any more.
+
+### Fixed
+
+- The recipe book could move items of a menu into the inventory.
+- The buttons of an enchanting menu could take levels.
+- Values of players could add tags to texts and SNBT to items.
+- Requirements and settings of menus that could not be read let players through.
+- Goods could be handed out before a delayed or refused price.
+- Cooldowns were lost when the server crashed.
+- A regular expression could hold up the thread of a world.
+- A right shift click waited only as long as a plain click.
+- A refresh could rename a window that was no longer the menu.
+- A command shared by two menus was reported for the wrong one.
+
+## [0.1.0] - not released
 
 ### Added
 
@@ -13,16 +41,5 @@ All notable changes to this project are documented in this file. The format foll
 - `/soulmenus` with `open`, `list`, `refresh`, `reload`, `meta`, `execute` and `help`, each with a
   permission of its own.
 - `open_permission` for menus, `components` for items and `snbt-` materials.
-- The action `[takeitem]`, which takes a price in items.
-- `config-version` in `config.toml`.
 - Cooldowns and stored values per player, and the placeholders `%soulmenus_…%` and
   `%deluxemenus_…%`.
-
-### Security
-
-- While a menu is open, the recipe book does nothing: it could move items of a menu into the
-  inventory.
-- The buttons of a window do nothing while a menu is open: an enchanting menu could take levels.
-- Values of players add no tags to texts and no SNBT to items.
-- What cannot be read is refused: requirements are not met and command lists do not run.
-- No list hands out goods before its delayed or refused price.

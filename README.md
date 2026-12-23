@@ -1,5 +1,7 @@
 # SoulMenus
 
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 GUI menus from YAML files for [Soulshale](https://soulshale.org) servers: items with
 placeholders, requirements to open, see and click, and click actions.
 
@@ -7,10 +9,15 @@ SoulMenus is a native Soulshale plugin written in Rust. It is a new implementati
 menu files of [DeluxeMenus](https://github.com/HelpChat/DeluxeMenus); it shares no code with it and
 is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md](docs/MIGRATING.md).
 
+![The example main menu and the profile menu](docs/images/menus.png)
+
+*The example menus `/menu` and the profile on a test server, seen with the free
+[Minecraft web client](https://github.com/zardoy/minecraft-web-client), not with Mojang's client.*
+
 > [!TIP]
 > **Need a server for this plugin?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, console, backups and plugins in one panel.
 
-Version 0.1.0, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
+Version 0.1.1, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
 tested on Soulshale `0.1.0-beta.37`.
 
 ## Features
@@ -29,7 +36,10 @@ tested on Soulshale `0.1.0-beta.37`.
 
 ## Installation
 
-1. Put `soulmenus-<version>.soul` into the `plugins/` folder of the server.
+1. Download `soulmenus-<version>.soul` from the
+   [releases page](https://github.com/megapanelcloud/soulmenus/releases) and put it into the
+   `plugins/` folder of the server. The released file is built for Linux on x86-64; for other
+   platforms see [Building](#building).
 2. Optional, but recommended:
    - **soulshale-placeholders** for `%player_name%`, `%player_level%`, `%server_online%` and many
      more. Without it only the placeholders of SoulMenus and of your other plugins have values;
@@ -119,7 +129,10 @@ plugins keep with a player, when the key names their namespace.
 ## Placeholders
 
 Menus can use the placeholders of every plugin. SoulMenus itself offers these, in menus and to
-other plugins:
+other plugins. With
+[soulshale-placeholders](https://github.com/MobilGame06/soulshale-placeholders) installed, try one
+with `/papi parse <player> %soulmenus_meta_coins_INTEGER_0%`, which answers `0` until a menu stores
+`coins`.
 
 | Placeholder | Value |
 |---|---|
@@ -192,6 +205,10 @@ scripts/package.sh
 The script builds the plugin for your own platform and writes `dist/soulmenus-<version>.soul` and
 `dist/SHA256SUMS`. The package runs on that platform only; on Linux the server needs a glibc at least
 as new as the one the plugin was built with uses (2.34 on Ubuntu 22.04).
+
+## License
+
+SoulMenus is licensed under the [Apache License 2.0](LICENSE).
 
 ---
 Made by [MegaPanel](https://megapanel.cloud/) · Host your Soulshale server now at [megapanel.cloud](https://megapanel.cloud/)

@@ -28,7 +28,8 @@ mkdir -p "$out/native/$target" "$out/docs" dist
 cp "target/package/release/$library" "$out/native/$target/"
 cp plugin.toml README.md CHANGELOG.md "$out/"
 cp docs/*.md "$out/docs/"
-if [[ -f LICENSE ]]; then cp LICENSE "$out/"; fi
+cp -r docs/images "$out/docs/"
+cp LICENSE "$out/"
 
 file="soulmenus-$version.soul"
 rm -f "dist/$file"
