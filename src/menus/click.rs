@@ -21,12 +21,7 @@ pub fn clicked_item(
     let slot = usize::try_from(slot).ok()?;
     let at = lock(&session.view).items.get(slot).copied().flatten()?;
     session.menu.items.get(at)?.clicks.on(click)?;
-    let settings = core.settings.get();
-    let wait = if click == Click::ShiftLeft {
-        settings.shift_cooldown
-    } else {
-        settings.click_cooldown
-    };
+    let wait = core.settings.get().wait_after(click);
     core.may_click(session.player, now, wait).then_some(at)
 }
 

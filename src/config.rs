@@ -3,6 +3,7 @@
 use soulshale_plugin::Text;
 
 use crate::logic::markup::{Mode, escape};
+use crate::logic::menu::Click;
 
 pub const DEFAULTS: &str = include_str!("../config.toml");
 
@@ -42,6 +43,14 @@ impl Source for soulshale_plugin::Config {
 }
 
 impl Settings {
+    /// How long clicks are ignored after this one.
+    pub fn wait_after(&self, click: Click) -> u64 {
+        match click {
+            Click::ShiftLeft | Click::ShiftRight => self.shift_cooldown,
+            _ => self.click_cooldown,
+        }
+    }
+
     /// The settings of a config; keys that are missing or of another type take their default,
     /// so an old config works with a new version.
     pub fn read(config: &impl Source, problems: &mut Vec<String>) -> Settings {
@@ -171,5 +180,14 @@ mod tests {
         let text = message(&map, "a", &[("menu", "<gold>x")]).unwrap();
         assert!(text.as_str().contains("<gold>x"), "{}", text.as_str());
         assert_eq!(message(&map, "off", &[]), None);
+    }
+
+    #[test]
+    fn shift_clicks_wait_longer() {
+        let mut problems = Vec::new();
+        let s = Settings::read(&Map(HashMap::new()), &mut problems);
+        assert_eq!(s.wait_after(Click::ShiftLeft), s.shift_cooldown);
+        assert_eq!(s.wait_after(Click::ShiftRight), s.shift_cooldown);
+        assert_eq!(s.wait_after(Click::Left), s.click_cooldown);
     }
 }

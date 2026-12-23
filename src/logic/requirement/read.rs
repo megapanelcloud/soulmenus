@@ -1,6 +1,6 @@
 //! Reads requirements from a menu file.
 
-use fancy_regex::Regex;
+use fancy_regex::{Regex, RegexBuilder};
 
 use super::{Check, Compare, ItemTest, Object, Order, Requirements, Test};
 use crate::logic::actions;
@@ -213,7 +213,7 @@ fn expression(node: &Node<'_>) -> Option<Test> {
 fn regex(node: &Node<'_>) -> Option<Test> {
     only(node, &["input", "regex"]);
     need(node, "regex")?;
-    match Regex::new(&node.text_of("regex")?) {
+    match compile(&node.text_of("regex")?) {
         Ok(regex) => Some(Test::Matches {
             input: need(node, "input")?,
             regex,
@@ -223,6 +223,23 @@ fn regex(node: &Node<'_>) -> Option<Test> {
             None
         }
     }
+}
+
+/// Checks run on the thread of a world: a pattern gives up early instead of holding it up.
+const BACKTRACK_LIMIT: usize = 10_000;
+/// Longer texts are not matched.
+const MAX_MATCHED: usize = 4096;
+
+fn compile(pattern: &str) -> Result<Regex, fancy_regex::Error> {
+    RegexBuilder::new(pattern)
+        .backtrack_limit(BACKTRACK_LIMIT)
+        .build()
+}
+
+/// Whether the pattern is found in the text; `None` when finding out would take too long.
+pub fn found(regex: &Regex, input: &str) -> Option<bool> {
+    (input.len() <= MAX_MATCHED).then_some(())?;
+    regex.is_match(input).ok()
 }
 
 fn length(node: &Node<'_>) -> Option<Test> {
@@ -294,4 +311,18 @@ fn comparison(node: &Node<'_>, name: &str) -> Option<Test> {
         },
         How::Number(how) => Test::Number { input, output, how },
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pattern_that_takes_too_long_is_given_up() {
+        let slow = compile(r"^(?=a)(a+)+\1$").unwrap();
+        assert_eq!(found(&slow, &format!("{}!", "a".repeat(40))), None);
+        let plain = compile("^a+$").unwrap();
+        assert_eq!(found(&plain, "aaa"), Some(true));
+        assert_eq!(found(&plain, &"a".repeat(MAX_MATCHED + 1)), None);
+    }
 }

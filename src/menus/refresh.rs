@@ -21,6 +21,7 @@ pub fn refresh(
     let old = lock(&session.view).clone();
     let me = ctx.player(session.player);
     let mut view = old.clone();
+    let mut new_title = None;
     if only_updates {
         view.looks = render(core, ctx, session, &old.items, Some(&old.looks));
     } else {
@@ -30,7 +31,7 @@ pub fn refresh(
         let title = session.menu.title.text(&Viewer::of(session));
         if title.as_str() != old.title {
             title.as_str().clone_into(&mut view.title);
-            me.menu().set_title(&title)?;
+            new_title = Some(title);
         }
     }
     // A command of a view requirement may have closed the menu.
@@ -39,6 +40,9 @@ pub fn refresh(
         .is_none_or(|now| now.id != session.id)
     {
         return Ok(());
+    }
+    if let Some(title) = new_title {
+        me.menu().set_title(&title)?;
     }
     let mut changed = false;
     for (slot, (new, before)) in (0..).zip(view.looks.iter().zip(&old.looks)) {

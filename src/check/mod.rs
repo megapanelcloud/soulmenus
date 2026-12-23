@@ -11,7 +11,7 @@ use soulshale_plugin::{Ctx, Player, Uuid, World};
 use crate::logic::cooldown;
 use crate::logic::meta;
 use crate::logic::numbers::{is_uuid, parse_number};
-use crate::logic::requirement::{Object, Requirements, Test, compare};
+use crate::logic::requirement::{Object, Requirements, Test, compare, found};
 use crate::logic::template::Template;
 use crate::menus::viewer::Viewer;
 use crate::run::run;
@@ -115,7 +115,7 @@ fn answer(
         ),
         Test::Number { input, output, how } => how.holds(number(input)?, number(output)?),
         // A regex that takes too long is given up and not met.
-        Test::Matches { input, regex } => regex.is_match(&input.render(viewer)).ok()?,
+        Test::Matches { input, regex } => found(regex, &input.render(viewer))?,
         Test::Length { input, min, max } => {
             let length = input.render(viewer).chars().count();
             length >= *min && max.is_none_or(|max| length <= max)
