@@ -8,6 +8,7 @@ use super::Then;
 use super::open::open;
 use super::permission::permission;
 use super::sound::{play, sound_name};
+use super::take::take_item;
 use super::values::change_meta;
 use crate::logic::actions::Action;
 use crate::logic::exp;
@@ -73,6 +74,11 @@ pub(crate) fn with_player(
             };
             let sound = sound_name(&sound.render(&viewer));
             play(player, &sound, number(volume), number(pitch), *to)?;
+        }
+        Action::TakeItem(material, amount) => {
+            let material = material.render(&viewer);
+            let amount = amount.render(&viewer);
+            return Ok(take_item(core, ctx, session, &material, &amount));
         }
         Action::Exp { give, amount } => {
             let text = amount.render(&viewer);

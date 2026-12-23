@@ -15,5 +15,6 @@ pub(crate) mod numbers;
 pub(crate) mod proxy;
 pub(crate) mod requirement;
 pub(crate) mod snbt;
+pub(crate) mod take;
 pub(crate) mod template;
 pub(crate) mod yaml;

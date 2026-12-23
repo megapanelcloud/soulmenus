@@ -10,7 +10,7 @@ use crate::logic::actions::{Action, Step};
 use crate::state::{Core, Session};
 
 /// The part of a list that waits for a console command. When the player leaves before it runs,
-/// its console commands run nevertheless: they may be the second half of something.
+/// its console commands run nevertheless, up to the first command of the player that did not.
 pub(crate) struct Rest {
     pub(super) core: Arc<Core>,
     pub(super) session: Arc<Session>,
@@ -49,6 +49,10 @@ impl Rest {
 impl Drop for Rest {
     fn drop(&mut self) {
         for action in std::mem::take(&mut self.actions) {
+            // The player's own command did not run, so nothing that may depend on it does.
+            if action.needs_player() && action.holds_back() {
+                break;
+            }
             if !action.needs_player() {
                 let _ = anywhere(&self.core, &self.session, &action);
             }

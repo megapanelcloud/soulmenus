@@ -17,7 +17,7 @@ tested on Soulshale `0.1.0-beta.37`.
   item component. Several items can share a slot; the first one whose requirement is met is shown.
 - Requirements for permissions, money, experience, items, places, cooldowns, stored values, texts,
   numbers, regular expressions and small expressions.
-- 27 click actions, each with an optional delay and chance.
+- 28 click actions, each with an optional delay and chance.
 - Commands with arguments that open a menu, with completion.
 - Cooldowns and stored values per player that survive a restart.
 - Placeholders of every plugin that offers them to the server, for example

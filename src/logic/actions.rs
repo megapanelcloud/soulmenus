@@ -1,6 +1,7 @@
 //! What clicks and requirements do: `[action] text <delay=20> <chance=50>`, read from the
 //! lists of commands of a menu file. [`crate::run`] carries them out.
 
+use crate::logic::items::Material;
 use crate::logic::markup::{Markup, Mode};
 use crate::logic::meta::Change;
 use crate::logic::template::{Template, argument_at, placeholder_at};
@@ -62,6 +63,8 @@ pub enum Action {
         pitch: Option<Template>,
         to: To,
     },
+    /// Takes a number of items of a material: all of them or none.
+    TakeItem(Template, Template),
     Money {
         give: bool,
         amount: Template,
@@ -101,6 +104,23 @@ impl Action {
         )
     }
 
+    /// Whether it acts for the player, so that its place between console commands counts.
+    pub fn acts(&self) -> bool {
+        matches!(
+            self,
+            Action::Player(_) | Action::Chat(_) | Action::Open(_) | Action::Connect(_)
+        )
+    }
+
+    /// Whether what follows it in its list must not run before it: it may be refused, or
+    /// never happen because the player left.
+    pub fn holds_back(&self) -> bool {
+        matches!(
+            self,
+            Action::Money { .. } | Action::TakeItem(..) | Action::Player(_) | Action::Chat(_)
+        )
+    }
+
     /// Whether it shows or uses what a console command before it may have changed, and so
     /// waits for that command. What takes something from the player never waits: leaving the
     /// server in that moment must not be a way out of paying.
@@ -119,6 +139,21 @@ impl Action {
                 | Action::Placeholder(_)
         )
     }
+}
+
+/// The steps from a delayed one on, which wait for it: it runs at once when they do, the
+/// others after what is left of their own delays.
+pub fn held(steps: &[Step], waited: u64, delay_of: impl Fn(&Step) -> u64) -> Vec<Step> {
+    let mut held = steps.to_vec();
+    for (at, step) in held.iter_mut().enumerate() {
+        let left = delay_of(step).saturating_sub(waited);
+        step.delay = (at > 0 && left > 0).then(|| Template::parse(&left.to_string()));
+    }
+    if let Some(first) = held.first_mut() {
+        // Its chance was drawn already.
+        first.chance = None;
+    }
+    held
 }
 
 /// Reads the list at `key`; no key is an empty list. A list with a command that cannot be
@@ -249,6 +284,7 @@ fn action(name: &str, text: &str, mode: Mode) -> Result<Action, String> {
         }
         "placeholder" => Action::Placeholder(need("the placeholder")?),
         "ephemeralcooldown" => return cooldown(text),
+        "takeitem" => return take_item(text),
         _ => return Err(format!("the action `[{name}]` is unknown")),
     })
 }
@@ -262,6 +298,21 @@ fn sound(text: &str, to: To) -> Result<Action, String> {
         pitch: words.next(),
         to,
     })
+}
+
+/// `<material> [amount]`.
+fn take_item(text: &str) -> Result<Action, String> {
+    let mut words = words(text).into_iter();
+    let (Some(material), amount, None) = (words.next(), words.next(), words.next()) else {
+        return Err("a material and an amount are expected, as `emerald 5`".into());
+    };
+    if let Some(name) = material.as_static()
+        && !matches!(Material::parse(name), Material::Item(_))
+    {
+        return Err(format!("`{name}` is no item"));
+    }
+    let amount = amount.unwrap_or_else(|| Template::parse("1"));
+    Ok(Action::TakeItem(material, amount))
 }
 
 /// `<id> <duration>`.
@@ -421,5 +472,34 @@ mod tests {
         assert!(read(&root, "a", Mode::Auto).is_empty());
         assert!(read(&root, "b", Mode::Auto).is_empty());
         assert_eq!(problems.into_list().len(), 4);
+    }
+
+    #[test]
+    fn a_delayed_payment_holds_back_the_rest() {
+        let steps: Vec<Step> = [
+            "[takemoney] 5 <delay=20> <chance=50>",
+            "[message] a",
+            "[console] give x <delay=60>",
+        ]
+        .map(step)
+        .to_vec();
+        let delay_of = |s: &Step| {
+            s.delay
+                .as_ref()
+                .and_then(|d| d.as_static()?.parse().ok())
+                .unwrap_or(0)
+        };
+        let rest = held(&steps, 20, delay_of);
+        assert_eq!(rest.iter().map(delay_of).collect::<Vec<_>>(), [0, 0, 40]);
+        assert!(rest[0].chance.is_none());
+        assert!(steps[0].action.holds_back() && !steps[1].action.holds_back());
+    }
+
+    #[test]
+    fn taking_items_is_read() {
+        assert_eq!(step("[takeitem] emerald"), step("[takeitem] emerald 1"));
+        assert!(parse("[takeitem] air 1", Mode::Auto).is_err());
+        assert!(parse("[takeitem]", Mode::Auto).is_err());
+        assert!(!step("[takeitem] emerald 5").action.waits_for_console());
     }
 }

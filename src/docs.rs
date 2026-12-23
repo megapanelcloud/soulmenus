@@ -47,8 +47,8 @@ fn yaml_examples_have_no_problems() {
 #[test]
 fn actions_in_the_table_exist() {
     let rows: Vec<&str> = MENUS.lines().filter(|l| l.starts_with("| `[")).collect();
-    assert_eq!(rows.len(), 27);
-    assert!(README.contains("- 27 click actions"));
+    assert_eq!(rows.len(), 28);
+    assert!(README.contains("- 28 click actions"));
     for row in rows {
         let example = row.split('`').nth(1).unwrap();
         actions::parse(example, Mode::Auto).unwrap_or_else(|e| panic!("{example}: {e}"));

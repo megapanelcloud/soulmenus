@@ -248,7 +248,7 @@ asked for. With `material: AIR` it asks for a free slot.
 
 ```yaml
 click_commands:
-  - '[console] clear %player_name% emerald 5'
+  - '[takeitem] emerald 5'
   - '[console] give %player_name% elytra 1'
 click_requirement:
   requirements:
@@ -304,6 +304,7 @@ in percent, anywhere in the line: `[message] Lucky! <delay=20> <chance=50>`.
 | `[broadcastsoundworld] BLOCK_BELL_USE` | A sound for everybody in the player's world; also `[broadcastrawsoundworld]` |
 | `[givemoney] 100` | Gives money |
 | `[takemoney] 100` | Takes money. If that fails, the rest of the list does not run |
+| `[takeitem] emerald 5` | Takes items from the inventory, all of them or none, also named or enchanted ones of that material. If the player has too few, the rest of the list does not run |
 | `[giveexp] 50` | Gives experience points, or levels with an `L`: `5L` |
 | `[takeexp] 5L` | Takes experience; it does not go below 0 |
 | `[givepermission] example.vip` | Gives a permission |
@@ -313,8 +314,17 @@ in percent, anywhere in the line: `[message] Lucky! <delay=20> <chance=50>`.
 | `[placeholder] %example_do%` | Asks for a placeholder and drops the answer |
 
 `[console]` commands run a moment later, in the next tick. Messages, `[refresh]`, `[openmenu]` and
-commands behind them in the list wait for that, so they already show the result. When the player
-leaves, console commands, payments and cooldowns of the list still run.
+`[player]` commands behind them in the list wait for that, so they already show the result. When
+the player leaves, console commands, payments and cooldowns of the list still run, up to the first
+`[player]` or `[chat]` that did not.
+
+A delayed `[takemoney]`, `[takeitem]`, `[givemoney]`, `[player]` or `[chat]` holds back all that
+follows it in the list: nothing is handed out before the price is paid.
+
+Take a price with `[takemoney]`, `[takeexp]` or `[takeitem]`, not with a console command such as
+`clear`: the console runs a tick later, when the player may have dropped the items.
+
+A list with a command that cannot be read, a misspelt action for example, runs nothing at all.
 
 Menus that open each other through `open_commands` or `deny_commands` are stopped after 8 menus.
 
