@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Builds the plugin for this machine and packs dist/soulmenus-<version>.soul with its checksum.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' plugin.toml)
+crate=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+if [[ "$version" != "$crate" ]]; then
+    echo "plugin.toml has version $version, Cargo.toml $crate" >&2
+    exit 1
+fi
+
+target=$(rustc -vV | sed -n 's/^host: //p')
+case "$target" in
+    *windows*) library=soulmenus.dll ;;
+    *darwin*) library=libsoulmenus.dylib ;;
+    *) library=libsoulmenus.so ;;
+esac
+
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+
+# Paths of this machine do not belong into a package. A target folder of its own keeps the
+# different flags from rebuilding everything in target/release.
+export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$PWD=soulmenus --remap-path-prefix=$HOME=home"
+cargo build --locked --release --target-dir target/package
+mkdir -p "$out/native/$target" "$out/docs" dist
+cp "target/package/release/$library" "$out/native/$target/"
+cp plugin.toml README.md CHANGELOG.md "$out/"
+cp docs/*.md "$out/docs/"
+if [[ -f LICENSE ]]; then cp LICENSE "$out/"; fi
+
+file="soulmenus-$version.soul"
+rm -f "dist/$file"
+(cd "$out" && zip -X -q -r -9 "$OLDPWD/dist/$file" .)
+(cd dist && sha256sum "$file" > SHA256SUMS)
+unzip -l "dist/$file"

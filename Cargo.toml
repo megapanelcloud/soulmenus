@@ -1,0 +1,28 @@
+[package]
+name = "soulmenus"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "GUI menus from YAML files for Soulshale: items, requirements, click actions and placeholders."
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+soulshale-plugin = { git = "https://github.com/hthoene/soulshale", tag = "v0.1.0-beta.35+mc26.4.1" }
+fancy-regex = "0.22"
+yaml-rust2 = { version = "0.13", default-features = false }
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+
+[profile.release]
+# The host catches a plugin's panic; aborting would take the server down.
+panic = "unwind"

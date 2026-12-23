@@ -1,0 +1,48 @@
+# Shows the player who opens it.
+
+menu_title: '&8Profile of %player_name%'
+size: 27
+# Fills in the items with "update: true" again, here every second.
+update_interval: 1
+
+items:
+  head:
+    material: head-%player_name%
+    slot: 11
+    display_name: '&e%player_name%'
+    lore:
+      - '&7World: &f%player_world%'
+      - '&7Ping: &f%player_ping% ms'
+    update: true
+
+  # Copies what the player holds; the lore of the menu goes below the item's own.
+  hand:
+    material: main_hand
+    slot: 13
+    lore_append_mode: BOTTOM
+    lore:
+      - ''
+      - '&8You hold this item.'
+    update: true
+
+  # A value that is saved with the player.
+  clicks:
+    material: STONE_BUTTON
+    slot: 15
+    display_name: '&fClicks: &a%soulmenus_meta_example_clicks_INTEGER_0%'
+    lore:
+      - '&7Left click: one more'
+      - '&7Right click: start again'
+    left_click_commands:
+      - '[meta] add example_clicks INTEGER 1'
+      - '[refresh]'
+    right_click_commands:
+      - '[meta] remove example_clicks'
+      - '[refresh]'
+
+  back:
+    material: ARROW
+    slot: 22
+    display_name: '&7Back'
+    click_commands:
+      - '[openmenu] main'

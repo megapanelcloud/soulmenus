@@ -1,0 +1,52 @@
+# SoulMenus. Menus are the .yml files in the folder menus/ next to this file.
+# `/soulmenus reload` reads this file and all menus again.
+
+[general]
+# Log what the plugin does with clicks, requirements and actions.
+debug = false
+
+[text]
+# How texts of menus are read:
+#   "auto"         MiniMessage when the text has a MiniMessage tag (<gold>), else legacy codes
+#   "legacy"       always legacy codes: &6, &l, &#ff8800
+#   "minimessage"  always MiniMessage; legacy codes in it still work
+format = "auto"
+# The client shows custom item names and lore in italics; true turns that off.
+suppress_default_italics = true
+
+[clicks]
+# Clicks of a player on menu items that come sooner than this after the last one are ignored.
+cooldown_ms = 75
+# The same after a shift click, which clients like to send twice.
+shift_cooldown_ms = 200
+
+[cooldowns]
+# The longest cooldown `[ephemeralcooldown]` can start, in seconds; -1 for no limit.
+max_seconds = -1
+
+[commands]
+# More names for /soulmenus, separated by commas. Takes effect at the next server start.
+# Servers moving from DeluxeMenus can add "dm, deluxemenus".
+aliases = "sm"
+# Menus on one page of `/soulmenus list`.
+list_page_size = 10
+
+[permissions]
+# What `[givepermission]` and `[takepermission]` run on the console; {player}, {uuid} and
+# {permission} are filled in. Left empty, soulshale-perms is used when it is installed; without
+# it the change lasts until the player leaves.
+give_command = ""
+take_command = ""
+
+[placeholders]
+# Answer %deluxemenus_...% like %soulmenus_...%, for menus and other files from DeluxeMenus.
+deluxemenus_names = true
+
+# Messages in MiniMessage format. An empty text sends nothing.
+[messages]
+no_menu_permission = "<red>You may not open this menu."
+players_only = "<red>Only players can open menus. Name a player: /soulmenus open <white><menu></white> <white>\\<player></white>"
+unknown_menu = "<red>There is no menu <white><menu></white>."
+not_opened = "<yellow><white><player></white> does not meet the requirements of <white><menu></white>."
+opened = "<gray>Opened <white><menu></white> for <white><player></white>."
+exempt = "<red>Menus cannot be opened with the placeholders of <white><player></white>."

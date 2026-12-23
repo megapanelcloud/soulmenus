@@ -1,0 +1,72 @@
+# A small shop that takes experience levels, so that it works without an economy plugin.
+# With one, use the requirement "has money" and the action "[takemoney] 100" instead.
+
+menu_title: '&8Shop - &2%player_level% levels'
+open_command: levelshop
+size: 27
+# Fills in the title and all items again, here every second.
+refresh: true
+refresh_interval: 1
+
+items:
+  apple:
+    material: GOLDEN_APPLE
+    slot: 12
+    amount: 2
+    display_name: '&62 golden apples'
+    lore:
+      - '&7Price: &f5 levels'
+    # Checked at the click. What a menu hides or shows is not a check: players can click an
+    # item that changed a moment ago.
+    click_requirement:
+      requirements:
+        levels:
+          type: has exp
+          amount: 5
+          level: true
+      deny_commands:
+        - '[message] &cYou need 5 levels.'
+        - '[sound] ENTITY_VILLAGER_NO'
+    # Take the price first, then hand out the goods.
+    click_commands:
+      - '[takeexp] 5L'
+      - '[console] give %player_name% golden_apple 2'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+      - '[refresh]'
+
+  daily:
+    material: CHEST
+    slot: 14
+    display_name: '&bDaily gift'
+    lore:
+      - '&7Three diamonds, once a day.'
+    enchantment_glint_override: true
+    view_requirement:
+      requirements:
+        waiting:
+          type: '!has ephemeral cooldown'
+          id: daily
+    click_requirement:
+      requirements:
+        waiting:
+          type: '!has ephemeral cooldown'
+          id: daily
+    click_commands:
+      - '[ephemeralcooldown] daily 24h'
+      - '[console] give %player_name% diamond 3'
+      - '[sound] ENTITY_PLAYER_LEVELUP'
+      - '[refresh]'
+  daily_waiting:
+    material: MINECART
+    slot: 14
+    priority: 2
+    display_name: '&7Daily gift'
+    lore:
+      - '&7Come back in &f%soulmenus_ephemeral_cooldown_formatted_daily%&7.'
+
+  back:
+    material: ARROW
+    slot: 22
+    display_name: '&7Back'
+    click_commands:
+      - '[openmenu] main'

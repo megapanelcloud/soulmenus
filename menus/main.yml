@@ -1,0 +1,75 @@
+# The first menu of a new server: /menu
+#
+# Every menu is a file in this folder; its name is the file name without ".yml".
+# After a change: /soulmenus reload main
+
+menu_title: '&8&lMain menu'
+open_command: menu
+size: 27
+
+items:
+  # Fills all slots nobody else wants: higher priority numbers come last.
+  background:
+    material: GRAY_STAINED_GLASS_PANE
+    slots:
+      - 0-26
+    priority: 100
+    hide_tooltip: true
+
+  profile:
+    material: head-%player_name%
+    slot: 11
+    display_name: '&e%player_name%'
+    lore:
+      - '&7Look at your profile.'
+      - ''
+      - '&aClick to open'
+    click_commands:
+      - '[sound] UI_BUTTON_CLICK'
+      - '[openmenu] profile'
+
+  shop:
+    material: EMERALD
+    slot: 13
+    display_name: '&aShop'
+    lore:
+      - '&7Swap experience for items.'
+      - ''
+      - '&aClick to open'
+    click_commands:
+      - '[sound] UI_BUTTON_CLICK'
+      - '[openmenu] shop'
+
+  # Both items want slot 15. Players with the permission see the first one, all others the
+  # second.
+  staff:
+    material: COMMAND_BLOCK
+    slot: 15
+    priority: 1
+    display_name: '&cStaff'
+    lore:
+      - '&7Only staff sees this item.'
+    view_requirement:
+      requirements:
+        staff:
+          type: has permission
+          permission: soulmenus.example.staff
+    click_commands:
+      - '[message] &7Hello, staff member &f%player_name%&7!'
+  website:
+    material: BOOK
+    slot: 15
+    priority: 2
+    display_name: '<gradient:#5e9bff:#b07cff>Website</gradient>'
+    lore:
+      - '<gray>Texts can also be MiniMessage.'
+    click_commands:
+      - '[close]'
+      - "[minimessage] <click:open_url:'https://soulshale.org'><aqua><u>soulshale.org</u></aqua></click>"
+
+  close:
+    material: BARRIER
+    slot: 22
+    display_name: '&cClose'
+    click_commands:
+      - '[close]'
