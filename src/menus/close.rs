@@ -40,6 +40,29 @@ pub fn shut(core: &Core, ctx: &Ctx<'_>, session: &Session) -> Result<()> {
     Ok(())
 }
 
+/// Closes the menus that were loaded again or are gone: an open one keeps the old commands.
+pub fn shut_outdated(core: &Arc<Core>) {
+    for session in core.sessions() {
+        let current = core.menu(&session.menu.name);
+        if current.is_some_and(|menu| Arc::ptr_eq(&menu, &session.menu)) {
+            continue;
+        }
+        let core = Arc::clone(core);
+        let scheduled = run_on(Owner::of_entity(session.player), 0, move |ctx| {
+            if core
+                .session(session.player)
+                .is_some_and(|s| s.id == session.id)
+            {
+                shut(&core, ctx, &session)?;
+            }
+            Ok(())
+        });
+        if let Err(e) = scheduled {
+            soulshale_plugin::warn!("cannot close an outdated menu: {e}");
+        }
+    }
+}
+
 /// Empties a window whose items the server would hand to the player.
 fn clear(ctx: &Ctx<'_>, session: &Session) {
     let menu = ctx.player(session.player).menu();

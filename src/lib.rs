@@ -95,7 +95,7 @@ impl ConcurrentPlugin for SoulMenus {
         ffi::on_command(None);
         commands::menu_commands::remove_commands(&self.core);
         placeholders::unregister();
-        storage::save_cooldowns(&self.core.cooldowns);
+        storage::save_cooldowns(&self.core);
         Ok(())
     }
 }

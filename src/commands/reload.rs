@@ -1,6 +1,7 @@
 //! `/soulmenus reload`.
 
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use soulshale_plugin::Invocation;
 use soulshale_plugin::prelude::*;
@@ -17,9 +18,15 @@ const SHOWN_PROBLEMS: usize = 8;
 /// Reads files, so it runs in the background.
 pub(crate) fn reload(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
     let asker = Asker::of(inv);
+    // Two at once could finish out of order and leave the older files loaded.
+    if core.reloading.swap(true, Ordering::SeqCst) {
+        asker.mini("<red>A reload is running already.");
+        return Ok(0);
+    }
     let name = inv.string("menu").map(str::to_owned);
     let core = Arc::clone(core);
-    soulshale_plugin::scheduler::run_async(move || {
+    let flag = Arc::clone(&core);
+    let started = soulshale_plugin::scheduler::run_async(move || {
         let report = match &name {
             Some(name) => load::reload_one(&core, name),
             None => {
@@ -30,6 +37,7 @@ pub(crate) fn reload(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
                 Some(report)
             }
         };
+        core.reloading.store(false, Ordering::SeqCst);
         match report {
             Some(report) => reloaded(asker, &report),
             None => {
@@ -37,7 +45,11 @@ pub(crate) fn reload(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
                 asker.configured(&core, "unknown_menu", &[("menu", &name)]);
             }
         }
-    })?;
+    });
+    if started.is_err() {
+        flag.reloading.store(false, Ordering::SeqCst);
+    }
+    started?;
     Ok(1)
 }
 

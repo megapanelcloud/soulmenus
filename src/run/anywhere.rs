@@ -1,5 +1,7 @@
 //! The actions that work without the player on the server.
 
+use std::sync::Arc;
+
 use soulshale_plugin::services::Economy;
 use soulshale_plugin::{Result, Text, run_console, server};
 
@@ -9,9 +11,10 @@ use crate::logic::cooldown;
 use crate::logic::numbers::parse_number;
 use crate::menus::viewer::Viewer;
 use crate::state::{Core, Session, id};
+use crate::storage::save_cooldowns_soon;
 
 /// The actions that work without the player on the server.
-pub(crate) fn anywhere(core: &Core, session: &Session, action: &Action) -> Result<Then> {
+pub(crate) fn anywhere(core: &Arc<Core>, session: &Session, action: &Action) -> Result<Then> {
     let viewer = Viewer::of(session);
     match action {
         Action::Console(line) => {
@@ -43,6 +46,7 @@ pub(crate) fn anywhere(core: &Core, session: &Session, action: &Action) -> Resul
                 millis.min(most),
                 cooldown::now(),
             );
+            save_cooldowns_soon(core);
         }
         // The caller asks `needs_player` first.
         _ => {}

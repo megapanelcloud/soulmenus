@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use soulshale_plugin::raw;
 
+use super::close::shut_outdated;
 use crate::commands::menu_commands::update_commands;
 use crate::config::{DEFAULTS, Settings};
 use crate::logic::markup::Mode;
@@ -26,7 +27,7 @@ pub struct Report {
 pub fn read_menus(folder: &Path, mode: Mode, old: &Menus) -> (Menus, Report) {
     let mut menus = Menus::new();
     let mut report = Report::default();
-    let mut commands: BTreeMap<String, String> = BTreeMap::new();
+    let mut files_of: BTreeMap<String, String> = BTreeMap::new();
     for path in files(folder, &mut report.problems) {
         let shown = path
             .strip_prefix(folder)
@@ -61,22 +62,38 @@ pub fn read_menus(folder: &Path, mode: Mode, old: &Menus) -> (Menus, Report) {
             }
             (None, None) => continue,
         };
-        for command in &menu.commands {
-            if let Some(other) = commands.insert(command.clone(), name.clone()) {
-                report.problems.push(format!(
-                    "{shown}: /{command} opens the menu `{other}` already"
-                ));
-                commands.insert(command.clone(), other);
-            }
-        }
+        files_of.insert(id.clone(), shown);
         menus.insert(id, menu);
     }
+    report_taken_commands(&menus, &files_of, &mut report.problems);
     report.menus = menus.len();
     (menus, report)
 }
 
+/// A command of two menus opens the first by name, as [`menu_of`](super::command) looks for it.
+fn report_taken_commands(
+    menus: &Menus,
+    files_of: &BTreeMap<String, String>,
+    problems: &mut Vec<String>,
+) {
+    let mut commands: BTreeMap<&str, &str> = BTreeMap::new();
+    for (id, menu) in menus {
+        for command in &menu.commands {
+            let shown = files_of.get(id).map_or("", String::as_str);
+            match commands.get(command.as_str()) {
+                Some(other) => problems.push(format!(
+                    "{shown}: /{command} opens the menu `{other}` already"
+                )),
+                None => {
+                    commands.insert(command, &menu.name);
+                }
+            }
+        }
+    }
+}
+
 /// Reads the config and all menus again.
-pub fn reload(core: &Core) -> Report {
+pub fn reload(core: &Arc<Core>) -> Report {
     let mut problems = Vec::new();
     let settings = match raw::data::config_load(DEFAULTS) {
         Ok(()) => Settings::read(&core.config, &mut problems),
@@ -99,6 +116,7 @@ pub fn reload(core: &Core) -> Report {
         ),
     };
     core.menus.set(menus);
+    shut_outdated(core);
     problems.append(&mut report.problems);
     problems.extend(update_commands(core));
     for problem in &problems {
@@ -108,7 +126,7 @@ pub fn reload(core: &Core) -> Report {
 }
 
 /// Reads one menu again. `None` when no file has that name.
-pub fn reload_one(core: &Core, name: &str) -> Option<Report> {
+pub fn reload_one(core: &Arc<Core>, name: &str) -> Option<Report> {
     let folder = menu_folder().ok()?;
     let mode = core.settings.get().text;
     let old = core.menus.get();
@@ -121,6 +139,7 @@ pub fn reload_one(core: &Core, name: &str) -> Option<Report> {
         None => return None,
     };
     core.menus.set(menus);
+    shut_outdated(core);
     // Of the other files nothing changes, so their problems are no news.
     let mut problems: Vec<String> = report
         .problems

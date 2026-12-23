@@ -70,3 +70,12 @@ fn a_broken_file_keeps_its_menu() {
     let (menus, _) = read_menus(&folder.0, Mode::Auto, &Menus::new());
     assert!(menus.is_empty());
 }
+
+#[test]
+fn a_shared_command_is_reported_for_the_menu_it_does_not_open() {
+    let folder = Folder::new("shared");
+    folder.write("b.yml", MENU);
+    folder.write("more/a.yml", MENU);
+    let (_, report) = read_menus(&folder.0, Mode::Auto, &Menus::new());
+    assert_eq!(report.problems, ["b.yml: /go opens the menu `a` already"]);
+}

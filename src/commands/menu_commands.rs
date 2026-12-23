@@ -17,7 +17,8 @@ pub(crate) fn update_commands(core: &Core) -> Vec<String> {
     let mut registered = lock(&core.registered).clone();
     for menu in core.menus.get().values() {
         let permission = menu.permission.clone().unwrap_or_default();
-        if !permission.is_empty()
+        // A node of somebody else keeps the default its owner gave it.
+        if permission.starts_with("soulmenus.menu.")
             && let Err(e) =
                 raw::commands::register_permission(&permission, PermissionDefault::Op as u32)
         {
@@ -60,7 +61,9 @@ pub(crate) fn update_commands(core: &Core) -> Vec<String> {
 
 /// Removes the commands of the menus when the plugin stops.
 pub fn remove_commands(core: &Core) {
-    for name in std::mem::take(&mut *lock(&core.registered)).keys() {
+    // Taken first: the lock is not held while the server is called.
+    let registered = std::mem::take(&mut *lock(&core.registered));
+    for name in registered.keys() {
         let _ = raw::commands::remove(name);
     }
 }

@@ -1,7 +1,7 @@
 //! What the plugin knows while it runs: settings, menus, and what each player has open.
 
 use std::collections::{BTreeMap, HashMap};
-use std::sync::atomic::{AtomicU32, AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 
 use soulshale_plugin::scheduler::TaskId;
@@ -110,6 +110,12 @@ pub struct Core {
     pub settings: Shared<Settings>,
     pub menus: Shared<Menus>,
     pub cooldowns: Cooldowns,
+    /// Whether a save of the cooldowns is due.
+    pub unsaved: AtomicBool,
+    /// Held while the cooldown file is written.
+    pub saving: Mutex<()>,
+    /// Whether `/soulmenus reload` runs.
+    pub reloading: AtomicBool,
     /// The menu commands that are commands of the server, with their permission and whether
     /// they take arguments.
     pub registered: Mutex<BTreeMap<String, (String, bool)>>,
@@ -126,6 +132,9 @@ impl Core {
             settings: Shared::new(settings),
             menus: Shared::new(Menus::new()),
             cooldowns: Cooldowns::default(),
+            unsaved: AtomicBool::new(false),
+            saving: Mutex::default(),
+            reloading: AtomicBool::new(false),
             registered: Mutex::default(),
             warned: Mutex::default(),
             players: Mutex::default(),

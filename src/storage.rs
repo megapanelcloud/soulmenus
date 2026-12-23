@@ -2,12 +2,16 @@
 //! and the values kept with a player.
 
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 use soulshale_plugin::abi::data_type;
-use soulshale_plugin::{DataHolder, Result};
+use soulshale_plugin::scheduler::{run_async, run_on};
+use soulshale_plugin::{DataHolder, Owner, Result};
 
 use crate::logic::cooldown::{self, Cooldowns};
 use crate::logic::meta::{Value, Values};
+use crate::state::{Core, lock};
 
 /// The menus a new server starts with.
 pub(crate) const EXAMPLES: &[(&str, &str)] = &[
@@ -77,14 +81,38 @@ pub(crate) fn load_cooldowns(cooldowns: &Cooldowns) {
     }
 }
 
+/// How long changes of cooldowns are collected before they are written.
+const SAVE_AFTER_TICKS: u64 = 20;
+
+/// Writes the cooldowns in a moment, so that a crash loses little.
+pub(crate) fn save_cooldowns_soon(core: &Arc<Core>) {
+    if core.unsaved.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let due = Arc::clone(core);
+    let scheduled = run_on(Owner::Global, SAVE_AFTER_TICKS, move |_| {
+        let core = Arc::clone(&due);
+        run_async(move || save_cooldowns(&core))?;
+        Ok(())
+    });
+    if let Err(e) = scheduled {
+        core.unsaved.store(false, Ordering::SeqCst);
+        soulshale_plugin::warn!("cannot save the cooldowns yet: {e}");
+    }
+}
+
 /// Writes the running cooldowns.
-pub(crate) fn save_cooldowns(cooldowns: &Cooldowns) {
+pub(crate) fn save_cooldowns(core: &Core) {
     let Ok(folder) = soulshale_plugin::data_dir() else {
         return;
     };
     let (file, new) = (folder.join(COOLDOWNS), folder.join("cooldowns.txt.tmp"));
+    // Only this module takes the lock, and nothing under it calls the server.
+    let _writing = lock(&core.saving);
+    // Cleared before reading: what changes from now on is written the next time.
+    core.unsaved.store(false, Ordering::SeqCst);
     // Written next to the old file first: a crash leaves one of both whole.
-    let saved = std::fs::write(&new, cooldowns.save(cooldown::now()))
+    let saved = std::fs::write(&new, core.cooldowns.save(cooldown::now()))
         .and_then(|()| std::fs::rename(&new, &file));
     if let Err(e) = saved {
         soulshale_plugin::warn!("cannot write {COOLDOWNS}, running cooldowns are lost: {e}");
