@@ -3,7 +3,7 @@
 Every `.yml` file in `plugins/soulmenus/menus/` and its subfolders is a menu. Its name is the file
 name without `.yml`. `/soulmenus reload` reads all of them again, `/soulmenus reload <menu>` one. A
 file with a mistake is reported in the log and to whoever reloads; if it cannot be read at all, the
-menu stays as it was.
+menu stays as it was. Players who have a menu open that was read again see it close.
 
 - [Menu](#menu)
 - [Arguments](#arguments)
@@ -48,6 +48,9 @@ items:
 | `update_interval` | `10` | Seconds between two updates of the items with `update: true` |
 | `items` | | See [Items](#items) |
 
+Players cannot take or move anything while a menu is open: clicks, drags and the recipe book do
+nothing but what the menu says.
+
 Window types: `CHEST`, `DISPENSER`, `DROPPER`, `HOPPER`, `SHULKER_BOX`, `FURNACE`, `SMOKER`,
 `BLAST_FURNACE`, `BREWING`, `BEACON`, `ANVIL`, `WORKBENCH`, `ENCHANTING`, `GRINDSTONE`,
 `STONECUTTER`, `SMITHING`, `LOOM`, `CARTOGRAPHY`. All but `CHEST` have a fixed size.
@@ -89,6 +92,9 @@ items:
 Without checks, a list of names is enough: `args: [target, reason]`. In all texts, `{name}` is the
 value. The last argument takes the rest of the line. With too few words the menu does not open and
 the player gets `args_usage_message`.
+
+A requirement of an argument needs the same keys as any [requirement](#requirements); one that
+cannot be read is never met.
 
 What a player types is not to be trusted. Before an argument goes into `[console]`, check it with
 `is object`, `string equals` or `regex matches`, with `^` and `$` around the whole pattern.
@@ -220,7 +226,8 @@ click_requirement:
 
 Each check has a `type` and may have `optional`, `success_commands` and `deny_commands`. A `!` in
 front of the type turns it around: `'!has permission'`. A check that cannot be read or answered is
-not met, turned around or not.
+not met, turned around or not. A requirement without a `requirements` section, or with a
+`minimum_requirements` that is no number, is never met.
 
 | `type` | Keys | Met when |
 |---|---|---|
@@ -236,7 +243,7 @@ not met, turned around or not.
 | `string equals`, `string equals ignorecase` | `input`, `output` | The texts are equal |
 | `string contains`, `string contains ignorecase` | `input`, `output` | `input` contains `output` |
 | `string length` | `input`, `min`, `max` | The length is in the range |
-| `regex matches` | `input`, `regex` | The pattern is found in `input` |
+| `regex matches` | `input`, `regex` | The pattern is found in `input`. A pattern that takes too long, or a text over 4096 bytes, is not met |
 | `is object` | `input`, `object` | `input` is an `int`, a `double`, a `player` on the server or a `uuid` |
 | `==`, `!=`, `<`, `<=`, `>`, `>=` | `input`, `output` | The numbers compare that way |
 
@@ -274,8 +281,10 @@ view_requirement:
 Expressions know numbers, texts, `true` and `false`, brackets, `||`, `&&`, `!`, `==`, `!=`, `===`, `!==`,
 `<`, `<=`, `>`, `>=`, `+`, `-`, `*`, `/` and `%`; the functions `parseInt`, `parseFloat`, `Number`,
 `String`, `Boolean` and `isNaN`; and for texts `includes`, `contains`, `startsWith`, `endsWith`,
-`indexOf`, `toLowerCase`, `toUpperCase`, `trim`, `equals`, `equalsIgnoreCase` and `toString`. There are no
-variables, no loops and no access to the server.
+`indexOf`, `toLowerCase`, `toUpperCase`, `trim`, `equals`, `equalsIgnoreCase` and `toString`, and
+`.length`. There are also `test ? yes : no` and `Math.min`, `Math.max`, `Math.floor`, `Math.ceil`,
+`Math.round`, `Math.abs`, `Math.pow` and `Math.sqrt`. There are no variables, no loops and no access
+to the server. An expression with a placeholder nobody knows is not met.
 
 ## Actions
 
@@ -291,7 +300,7 @@ in percent, anywhere in the line: `[message] Lucky! <delay=20> <chance=50>`.
 | `[broadcast] &aHello` | A message to everybody |
 | `[minibroadcast] <green>Hello` | The same, always MiniMessage |
 | `[jsonbroadcast] {"text":"Hello"}` | The same as a JSON text; also `[broadcastjson]` |
-| `[chat] Hello` | The player says it in the chat |
+| `[chat] Hello` | The player says it in the chat. A text that starts with `/` runs as a command of the player |
 | `[player] spawn` | The player runs a command, with their own permissions; also `[commandevent]` |
 | `[console] give %player_name% diamond` | The console runs a command |
 | `[log] INFO %player_name% bought it` | A line in the log: `INFO`, `WARN` or `ERROR` |
@@ -337,7 +346,9 @@ Menus that open each other through `open_commands` or `deny_commands` are stoppe
 - `[meta] switch <key>` turns a `BOOLEAN` around
 - `[meta] remove <key>`
 
-Keys have small letters, digits, `_`, `-`, `.` and `/`. Read values with the requirement `has meta`
+Keys have small letters, digits, `_`, `-`, `.` and `/`, and are kept under `soulmenus:`. A key with a
+namespace of its own, such as `shop:coins`, is taken as it is: it reads and changes the data that a
+plugin of that name keeps with the player. Read values with the requirement `has meta`
 or the placeholder `%soulmenus_meta_<key>_<TYPE>_<default>%`.
 
 ```yaml

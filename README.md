@@ -7,6 +7,9 @@ SoulMenus is a native Soulshale plugin written in Rust. It is a new implementati
 menu files of [DeluxeMenus](https://github.com/HelpChat/DeluxeMenus); it shares no code with it and
 is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md](docs/MIGRATING.md).
 
+> [!TIP]
+> **Need a server for this plugin?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, console, backups and plugins in one panel.
+
 Version 0.1.0, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
 tested on Soulshale `0.1.0-beta.37`.
 
@@ -82,6 +85,9 @@ Every subcommand needs `soulmenus.command` next to its own permission, and `open
 `open.as` need `soulmenus.command.open`. The console may do everything. To open a menu that has
 arguments, name the player as well: `/soulmenus open shop Steve tools`.
 
+With `as <other>` the placeholders are those of the other player, also in `[console]` commands: a
+`give %player_name%` then gives to them.
+
 The commands of a menu (`open_command`) open that menu only. For players they go before commands
 of the same name of the server and of other plugins; the log says so when a menu is loaded.
 
@@ -107,7 +113,8 @@ command. With soulshale-perms:
 
 Two of them reach far: `soulmenus.command.execute` can run `[console]` commands and so everything
 the console can, and `soulmenus.command.reload` puts changed menu files into effect. Give them only
-to people who may also use the console.
+to people who may also use the console. `soulmenus.command.meta` also reads and changes what other
+plugins keep with a player, when the key names their namespace.
 
 ## Placeholders
 
@@ -151,27 +158,31 @@ a moment old. That is fine to show; to check something at a click, use a require
 | `placeholders.deluxemenus_names` | `true` | Answer `%deluxemenus_…%`, too |
 | `messages.*` | | Texts in MiniMessage format; an empty text sends nothing |
 
-Running cooldowns are kept in `cooldowns.txt` when the server stops. Stored values belong to the
-player data of the server.
+Running cooldowns are written to `cooldowns.txt` shortly after they change. Stored values belong to
+the player data of the server.
 
 ## Safety of menus
 
 - **Check at the click.** A `view_requirement` only decides what is shown. Prices and permissions
   belong into the `click_requirement`, which is checked at every click.
-- **Take first, then give.** Put `[takemoney]` before the goods: when the payment is refused, the
-  rest of the list does not run.
+- **Take first, then give.** Put `[takemoney]`, `[takeexp]` or `[takeitem]` before the goods: when
+  the player cannot pay, the rest of the list does not run. Do not take a price with a console
+  command such as `clear`, which runs a tick later.
+- **Nothing leaves a menu.** Clicks, drags and the recipe book are blocked while a menu is open.
 - **Texts of players stay texts.** The values of placeholders and arguments are never read as
   placeholders, expressions, click events or further commands.
 - **Mind arguments in commands.** In `[console] give %player_name% {item}` the player writes the rest
   of the command. Check arguments with requirements first, see
   [Arguments](docs/MENUS.md#arguments).
-- **A mistake closes.** A requirement that cannot be read or answered counts as not met.
+- **A mistake closes.** A requirement that cannot be read or answered counts as not met, and a list
+  with a command that cannot be read runs nothing.
 
 ## Building
 
 Rust 1.99 is needed (`rust-toolchain.toml` picks it).
 
 ```
+cargo fmt --check
 cargo test
 cargo clippy --all-targets -- -D warnings
 scripts/package.sh
@@ -180,3 +191,6 @@ scripts/package.sh
 The script builds the plugin for your own platform and writes `dist/soulmenus-<version>.soul` and
 `dist/SHA256SUMS`. The package runs on that platform only; on Linux the server needs a glibc at least
 as new as the one the plugin was built with uses (2.34 on Ubuntu 22.04).
+
+---
+Made by [MegaPanel](https://megapanel.cloud/) · Host your Soulshale server now at [megapanel.cloud](https://megapanel.cloud/)

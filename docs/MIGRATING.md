@@ -14,6 +14,8 @@ Then look at these points.
 | Command | `/dm` | `/soulmenus`, `/sm`; set `commands.aliases = "sm, dm, deluxemenus"` to keep the old ones |
 | Permissions | `deluxemenus.*` | `soulmenus.*`, see the [README](../README.md#permissions) |
 | `[takemoney]` | The next commands run in any case | A refused or invalid payment stops the rest of the list |
+| Delayed payments and `[player]` commands | The rest of the list runs on | The rest of the list waits for them |
+| A command that cannot be read | The others run | Nothing of its list runs |
 | Requirements with mistakes | Often skipped | Never met, and reported |
 | `javascript` requirement | A JavaScript engine | A small evaluator for comparisons, see [Expressions](MENUS.md#expressions). Anything else is reported and never met |
 | Placeholders in `javascript` | Pasted into the script | Values. Quotes around them are fine, but not needed |
@@ -36,6 +38,7 @@ Then look at these points.
 
 ## New
 
+- `[takeitem]`: takes items from the inventory, all of them or none, or stops the list.
 - `open_permission` for menus: `true` for `soulmenus.menu.<menu>`, or a permission of your own.
 - `components` for items: any item component of the game.
 - `snbt-` materials: a whole item in the format of `/give` data.

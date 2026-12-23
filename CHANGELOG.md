@@ -13,5 +13,15 @@ All notable changes to this project are documented in this file. The format foll
 - `/soulmenus` with `open`, `list`, `refresh`, `reload`, `meta`, `execute` and `help`, each with a
   permission of its own.
 - `open_permission` for menus, `components` for items and `snbt-` materials.
+- The action `[takeitem]`, which takes a price in items.
+- `config-version` in `config.toml`.
 - Cooldowns and stored values per player, and the placeholders `%soulmenus_…%` and
   `%deluxemenus_…%`.
+
+### Security
+
+- While a menu is open, the recipe book does nothing: it could move items of a menu into the
+  inventory.
+- Values of players add no tags to texts and no SNBT to items.
+- What cannot be read is refused: requirements are not met and command lists do not run.
+- No list hands out goods before its delayed or refused price.

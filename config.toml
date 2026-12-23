@@ -1,6 +1,9 @@
 # SoulMenus. Menus are the .yml files in the folder menus/ next to this file.
 # `/soulmenus reload` reads this file and all menus again.
 
+# The layout of this file; leave it as it is.
+config-version = 1
+
 [general]
 # Log what the plugin does with clicks, requirements and actions.
 debug = false
