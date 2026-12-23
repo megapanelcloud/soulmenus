@@ -1,8 +1,8 @@
 //! The examples in the documentation are read by the plugin itself, so that they stay right.
 
-use crate::actions;
-use crate::markup::Mode;
-use crate::menu::Menu;
+use crate::logic::actions;
+use crate::logic::markup::Mode;
+use crate::logic::menu::Menu;
 
 const MENUS: &str = include_str!("../docs/MENUS.md");
 const README: &str = include_str!("../README.md");

@@ -6,8 +6,8 @@ use std::sync::Arc;
 use soulshale_plugin::services::{self, ServicePriority};
 use soulshale_plugin::{Player, Result, Uuid};
 
-use crate::cooldown;
-use crate::meta::{self, Kind};
+use crate::logic::cooldown;
+use crate::logic::meta::{self, Kind};
 use crate::state::{Core, id};
 
 pub const NAMESPACE: &str = "soulmenus";

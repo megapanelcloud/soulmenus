@@ -7,11 +7,11 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError, RwLock};
 use soulshale_plugin::scheduler::TaskId;
 use soulshale_plugin::{Config, Uuid};
 
-use crate::cooldown::Cooldowns;
-use crate::item::Rendered;
-use crate::menu::Menu;
-use crate::meta::Values;
-use crate::settings::Settings;
+use crate::config::Settings;
+use crate::logic::cooldown::Cooldowns;
+use crate::logic::items::Rendered;
+use crate::logic::menu::Menu;
+use crate::logic::meta::Values;
 
 /// Locks; a panic elsewhere while it was held does not matter, no value is left half changed.
 /// Never held during a call to the server.
@@ -213,7 +213,7 @@ impl Core {
         self.with(player, |p| p.meta = values);
     }
 
-    pub fn meta(&self, player: Uuid, key: &str) -> Option<crate::meta::Value> {
+    pub fn meta(&self, player: Uuid, key: &str) -> Option<crate::logic::meta::Value> {
         self.look(player, |p| p.meta.get(key).cloned()).flatten()
     }
 
