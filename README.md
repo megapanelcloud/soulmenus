@@ -15,9 +15,9 @@ is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md
 [Minecraft web client](https://github.com/zardoy/minecraft-web-client), not with Mojang's client.*
 
 > [!TIP]
-> **Need a server for this plugin?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, console, backups and plugins in one panel.
+> **Need a Minecraft server?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/), with console and backups in one panel.
 
-Version 0.1.2, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
+Version 0.1.3, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
 tested on Soulshale `0.1.0-beta.37`.
 
 ## Features
@@ -214,3 +214,5 @@ carries the notices of the Rust standard library.
 
 ---
 Made by [MegaPanel](https://megapanel.cloud/) · Host your Soulshale server now at [megapanel.cloud](https://megapanel.cloud/)
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

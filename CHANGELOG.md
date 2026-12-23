@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.3] - 2026-12-23
+
+### Changed
+
+- The README says that this is not an official Minecraft product and describes the hosting offer more
+  precisely. The plugin behaves as in 0.1.2.
+
 ## [0.1.2] - 2026-12-23
 
 ### Added
