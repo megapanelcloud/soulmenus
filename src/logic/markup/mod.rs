@@ -83,6 +83,8 @@ impl Markup {
 
     fn fill(&self, values: &dyn Values) -> String {
         if self.mini {
+            // The tag whose name a value has written.
+            let mut named = None;
             self.template.render_with(values, |before, value| {
                 match place(before) {
                     Place::Text => safe_value(&value),
@@ -90,10 +92,19 @@ impl Markup {
                     Place::Quote(quote) => safe_value(&value)
                         .replace('\\', "\\\\")
                         .replace(quote, &format!("\\{quote}")),
-                    Place::Tag => value
-                        .chars()
-                        .filter(|c| !matches!(c, '<' | '>' | '\'' | '"' | '\\'))
-                        .collect(),
+                    // A value in the name of a tag cannot give that tag arguments:
+                    // `<{who}>` stays without them, whatever `who` is.
+                    Place::Tag { start, args } => {
+                        let name = !args || named == Some(start);
+                        if !args {
+                            named = Some(start);
+                        }
+                        value
+                            .chars()
+                            .filter(|c| !matches!(c, '<' | '>' | '\'' | '"' | '\\'))
+                            .filter(|c| !(name && *c == ':'))
+                            .collect()
+                    }
                 }
             })
         } else {

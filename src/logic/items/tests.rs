@@ -170,3 +170,30 @@ fn mistakes_are_reported() {
     );
     assert_eq!(problems.len(), 9, "{problems:?}");
 }
+
+#[test]
+fn values_cannot_add_to_snbt() {
+    let evil = "x'\"},count:64,components:{a:1";
+    for template in [
+        "material: STONE\ncomponents:\n  custom_name: \"'%a_b%'\"\n",
+        "material: STONE\ncomponents:\n  custom_name: '\"%a_b%\"'\n",
+    ] {
+        let item = render(template, &[("a_b", evil)]);
+        let name = Snbt::parse(&item.components[0].1).unwrap();
+        assert_eq!(name.words(), evil);
+    }
+    // Outside of quotes a value brings no brackets, commas or quotes.
+    let item = render(
+        "material: STONE\ncomponents:\n  x: '{v:%a_b%}'\n",
+        &[("a_b", evil)],
+    );
+    assert_eq!(item.components[0].1, "{v:xcount:64components:a:1}");
+    let item = render(
+        "material: 'snbt-{id:\"minecraft:stone\",count:%a_b%}'\n",
+        &[("a_b", "1,components:{a:1}")],
+    );
+    assert_eq!(
+        item.base,
+        Base::Copy("{id:\"minecraft:stone\",count:1components:a:1}".into())
+    );
+}

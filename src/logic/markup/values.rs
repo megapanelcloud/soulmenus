@@ -132,17 +132,24 @@ pub(crate) fn safe_value(value: &str) -> String {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Place {
     Text,
-    /// Inside a tag, outside quotes.
-    Tag,
+    /// Inside a tag, outside quotes. `start` is where it opens, `args` whether it already
+    /// has a `:`, so that what follows is no longer its name.
+    Tag {
+        start: usize,
+        args: bool,
+    },
     /// Inside the quotes of a tag.
     Quote(char),
 }
 
-/// Where in a MiniMessage text the end of `markup` is.
+/// Where in a MiniMessage text the end of `markup` is. A `<` at the very end counts as the
+/// start of a tag: what is put behind it becomes its name.
 pub(crate) fn place(markup: &str) -> Place {
     let mut place = Place::Text;
-    let mut chars = markup.chars().peekable();
-    while let Some(c) = chars.next() {
+    // Of the tag the quotes belong to.
+    let (mut start, mut args) = (0, false);
+    let mut chars = markup.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
         place = match (place, c) {
             (_, '\\') => {
                 chars.next();
@@ -151,13 +158,18 @@ pub(crate) fn place(markup: &str) -> Place {
             (Place::Text, '<')
                 if chars
                     .peek()
-                    .is_some_and(|n| n.is_ascii_alphanumeric() || "/!?#".contains(*n)) =>
+                    .is_none_or(|(_, n)| n.is_ascii_alphanumeric() || "/!?#".contains(*n)) =>
             {
-                Place::Tag
+                (start, args) = (at, false);
+                Place::Tag { start, args }
             }
-            (Place::Tag, '>') => Place::Text,
-            (Place::Tag, '"' | '\'') => Place::Quote(c),
-            (Place::Quote(quote), c) if c == quote => Place::Tag,
+            (Place::Tag { .. }, '>') => Place::Text,
+            (Place::Tag { .. }, '"' | '\'') => Place::Quote(c),
+            (Place::Tag { .. }, ':') => {
+                args = true;
+                Place::Tag { start, args }
+            }
+            (Place::Quote(quote), c) if c == quote => Place::Tag { start, args },
             _ => place,
         };
     }

@@ -136,10 +136,55 @@ impl Template {
         })
     }
 
+    /// The text for SNBT: in quotes the values are escaped, elsewhere only what numbers and
+    /// ids are made of stays. A placeholder that is the whole data is taken as it is.
+    pub fn render_snbt(&self, values: &dyn Values) -> String {
+        let whole = matches!(
+            self.parts.as_slice(),
+            [Part::Placeholder(_)] | [Part::Text(_), Part::Placeholder(_)]
+        ) && self.parts.first().is_some_and(|p| match p {
+            Part::Text(text) => text.trim_end().ends_with("snbt-"),
+            _ => true,
+        });
+        if whole {
+            return self.render(values);
+        }
+        self.render_with(values, |before, value| match open_quote(before) {
+            Some(quote) => {
+                json_escape(&value).replace('\'', if quote == '\'' { "\\'" } else { "'" })
+            }
+            None => value
+                .chars()
+                .filter(|c| c.is_ascii_alphanumeric() || "_.:+-".contains(*c))
+                .collect(),
+        })
+    }
+
+    /// Whether the fixed text at the start begins with `prefix`, whatever its case.
+    pub fn starts_with(&self, prefix: &str) -> bool {
+        matches!(self.parts.first(), Some(Part::Text(text))
+            if text.trim_start().to_ascii_lowercase().starts_with(prefix))
+    }
+
     /// The text for JSON: the values are escaped for the inside of a JSON string.
     pub fn render_json(&self, values: &dyn Values) -> String {
         self.render_with(values, |_, value| json_escape(&value))
     }
+}
+
+/// The quote of the string the end of SNBT is in.
+fn open_quote(snbt: &str) -> Option<char> {
+    let mut open = None;
+    let mut chars = snbt.chars();
+    while let Some(c) = chars.next() {
+        match (open, c) {
+            (Some(_), '\\') => drop(chars.next()),
+            (None, '"' | '\'') => open = Some(c),
+            (Some(quote), c) if c == quote => open = None,
+            _ => {}
+        }
+    }
+    open
 }
 
 /// The value of a placeholder, or its inner text (arguments filled in) when nobody knows it.

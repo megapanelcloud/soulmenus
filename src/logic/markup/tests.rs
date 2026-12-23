@@ -75,3 +75,35 @@ fn gives_words_and_lines() {
     assert_eq!(m.words(&values), "A\nB");
     assert_eq!(words(&upright(&Text::plain("a \"b\""))), "a \"b\"");
 }
+
+#[test]
+fn a_value_behind_a_bracket_cannot_become_a_click() {
+    let click = "click:run_command:'/op Eve'";
+    for (template, values) in [
+        ("<gray><{who}> hi", vec![("{who}", click)]),
+        (
+            "<gray><{who}{rest}> hi",
+            vec![("{who}", "click"), ("{rest}", ":run_command:/op")],
+        ),
+        (
+            "<gray><{who}: {msg}> hi",
+            vec![("{who}", "click"), ("{msg}", "run_command:/op")],
+        ),
+        ("<gray><c{who}> hi", vec![("{who}", "lick:run_command:/op")]),
+    ] {
+        let shown = json(template, &values);
+        assert!(!shown.contains("click_event"), "{template}: {shown}");
+    }
+    // A colour from a placeholder still works, and so do values in the arguments of a tag.
+    assert_eq!(
+        json("<b></b><{color}>x", &[("{color}", "red")]),
+        json("<b></b><red>x", &[])
+    );
+    assert_eq!(
+        json(
+            "<click:run_command:/msg {name}>x</click>",
+            &[("{name}", "a")]
+        ),
+        json("<click:run_command:/msg a>x</click>", &[])
+    );
+}

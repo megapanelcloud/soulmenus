@@ -36,29 +36,26 @@ pub struct Rendered {
 }
 
 impl Look {
+    /// The material with the values of a viewer.
+    fn material(&self, values: &dyn Values) -> Material {
+        // A whole stack as SNBT: what values bring must stay values in it.
+        let stack = ["snbt-", "placeholder-snbt-"]
+            .iter()
+            .any(|prefix| self.material.starts_with(prefix));
+        Material::parse(&if stack {
+            self.material.render_snbt(values)
+        } else {
+            self.material.render_line(values)
+        })
+    }
+
     /// The look for a viewer.
     pub fn render(&self, values: &dyn Values, viewer: &dyn Wearer, straight: bool) -> Rendered {
-        let material = Material::parse(&self.material.render_line(values));
-        let is_water = material == Material::Water;
         let mut meta = ItemMeta::new();
-        let base = match material {
-            Material::Nothing => return Rendered::default(),
-            Material::Item(id) => Base::Item(id),
-            Material::Head(name) => {
-                meta = meta.profile(&viewer.profile(&name));
-                Base::Item("minecraft:player_head".to_owned())
-            }
-            Material::Skin(value) => {
-                meta = meta.profile(&Profile::textures(value));
-                Base::Item("minecraft:player_head".to_owned())
-            }
-            Material::Stack(snbt) => Base::Copy(snbt),
-            Material::Worn(slot) => match viewer.worn(slot) {
-                Some(snbt) => Base::Copy(snbt),
-                None => return Rendered::default(),
-            },
-            Material::Water => Base::Item("minecraft:potion".to_owned()),
-            Material::Foreign(_) => Base::Item("minecraft:stone".to_owned()),
+        let material = self.material(values);
+        let is_water = material == Material::Water;
+        let Some(base) = base_of(material, &mut meta, viewer) else {
+            return Rendered::default();
         };
         let id = match &base {
             Base::Item(id) => id.as_str(),
@@ -97,7 +94,7 @@ impl Look {
             components.push(("minecraft:custom_data".to_owned(), self.custom_data(values)));
         }
         for (name, snbt) in &self.components {
-            components.push((name.clone(), snbt.render_json(values)));
+            components.push((name.clone(), snbt.render_snbt(values)));
         }
         let lore = components
             .iter()
@@ -268,6 +265,24 @@ impl Look {
             .collect();
         format!("{{{}}}", entries.join(","))
     }
+}
+
+/// What the item is made of; `None` for an empty slot. Heads put their profile into `meta`.
+fn base_of(material: Material, meta: &mut ItemMeta, viewer: &dyn Wearer) -> Option<Base> {
+    let head = |meta: &mut ItemMeta, profile: &Profile| {
+        *meta = std::mem::take(meta).profile(profile);
+        Base::Item("minecraft:player_head".to_owned())
+    };
+    Some(match material {
+        Material::Nothing => return None,
+        Material::Item(id) => Base::Item(id),
+        Material::Head(name) => head(meta, &viewer.profile(&name)),
+        Material::Skin(value) => head(meta, &Profile::textures(value)),
+        Material::Stack(snbt) => Base::Copy(snbt),
+        Material::Worn(slot) => Base::Copy(viewer.worn(slot)?),
+        Material::Water => Base::Item("minecraft:potion".to_owned()),
+        Material::Foreign(_) => Base::Item("minecraft:stone".to_owned()),
+    })
 }
 
 fn is_true(text: &str) -> bool {
