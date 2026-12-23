@@ -17,7 +17,7 @@ is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md
 > [!TIP]
 > **Need a server for this plugin?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, console, backups and plugins in one panel.
 
-Version 0.1.1, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
+Version 0.1.2, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
 tested on Soulshale `0.1.0-beta.37`.
 
 ## Features
@@ -208,7 +208,9 @@ as new as the one the plugin was built with uses (2.34 on Ubuntu 22.04).
 
 ## License
 
-SoulMenus is licensed under the [Apache License 2.0](LICENSE).
+SoulMenus is licensed under the [Apache License 2.0](LICENSE). The licences of the libraries
+compiled into it are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES); the `.soul` package also
+carries the notices of the Rust standard library.
 
 ---
 Made by [MegaPanel](https://megapanel.cloud/) · Host your Soulshale server now at [megapanel.cloud](https://megapanel.cloud/)

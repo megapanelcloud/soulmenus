@@ -15,6 +15,9 @@ with examples.
 - Test: `cargo test` for the logic; on a local server with
   [soulshale-bots](https://github.com/hthoene/soulshale-bots), with soulshale-placeholders installed
   and players in two worlds
+- Licences: after every change of `Cargo.lock` or `rust-toolchain.toml` run
+  `scripts/third-party-licenses.py` (Python 3) and commit `THIRD_PARTY_LICENSES`;
+  `scripts/package.sh` packs it.
 
 ## Layout
 

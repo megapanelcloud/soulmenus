@@ -3,6 +3,13 @@
 All notable changes to this project are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.2] - 2026-12-23
+
+### Added
+
+- The licences and notices of the libraries compiled into the plugin, in the `.soul` package:
+  `THIRD_PARTY_LICENSES` and `RUST_STANDARD_LIBRARY.html`.
+
 ## [0.1.1] - 2026-12-23
 
 ### Added
