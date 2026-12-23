@@ -49,6 +49,16 @@ pub(super) fn register(load: &mut Load<SoulMenus, Concurrent>) -> Result<()> {
             }
             Ok(())
         })?;
+    // The recipe book moves what is in a crafting grid or furnace into the player's inventory,
+    // and their own items into the menu, without any click in it.
+    load.on::<event::PlayerRecipeBookClick>()
+        .priority(Priority::LOWEST)
+        .handle(|this, _, e| {
+            if this.core.session(e.player()).is_some() {
+                e.cancel();
+            }
+            Ok(())
+        })?;
     Ok(())
 }
 

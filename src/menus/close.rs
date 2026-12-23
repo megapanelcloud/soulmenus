@@ -18,14 +18,14 @@ pub fn close(core: &Arc<Core>, ctx: &Ctx<'_>, player: Uuid, depth: u8) -> Result
     let Some(session) = core.end(player, |_| true) else {
         return Ok(());
     };
-    run(core, ctx, &session, &session.menu.close, depth);
+    // Cleared first: a close command may open another window, which hands the items in this
+    // one to the player.
     if session.menu.kind.gives_back {
         clear(ctx, &session);
     }
+    run(core, ctx, &session, &session.menu.close, depth);
     ctx.player(player).menu().close()?;
-    if session.menu.kind.gives_back {
-        sweep_later(player);
-    }
+    sweep_later(player);
     Ok(())
 }
 
@@ -57,8 +57,8 @@ pub fn on_close(core: &Core, ctx: &Ctx<'_>, player: Uuid, container: u32) {
         core.debug(|| format!("{} closed {}", session.player_name, session.menu.name));
         if session.menu.kind.gives_back {
             clear(ctx, &session);
-            sweep_later(player);
         }
+        sweep_later(player);
     }
 }
 
