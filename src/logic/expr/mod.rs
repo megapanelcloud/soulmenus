@@ -11,6 +11,8 @@ mod parser;
 #[cfg(test)]
 mod tests;
 
+use std::cell::Cell;
+
 use crate::logic::template::{Template, Values};
 use eval::eval;
 use parser::{Parser, shorten};
@@ -156,6 +158,24 @@ names!(Function {
     "Boolean" => Bool, "isNaN" => IsNan,
 });
 
+/// Notes whether a placeholder had no value.
+struct Tracked<'v> {
+    values: &'v dyn Values,
+    missing: Cell<bool>,
+}
+
+impl Values for Tracked<'_> {
+    fn placeholder(&self, namespace: &str, params: &str) -> Option<String> {
+        let value = self.values.placeholder(namespace, params);
+        self.missing.set(self.missing.get() || value.is_none());
+        value
+    }
+
+    fn arg(&self, name: &str) -> Option<String> {
+        self.values.arg(name)
+    }
+}
+
 /// A parsed expression.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Expr(Node);
@@ -173,7 +193,14 @@ impl Expr {
         }
     }
 
-    pub fn eval(&self, values: &dyn Values) -> Value {
-        eval(&self.0, values)
+    /// The value; `None` when it used a placeholder nobody knows. Such a text is no answer:
+    /// read as written it would count as true.
+    pub fn eval(&self, values: &dyn Values) -> Option<Value> {
+        let tracked = Tracked {
+            values,
+            missing: Cell::new(false),
+        };
+        let value = eval(&self.0, &tracked);
+        (!tracked.missing.get()).then_some(value)
     }
 }

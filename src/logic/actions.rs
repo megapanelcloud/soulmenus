@@ -121,22 +121,32 @@ impl Action {
     }
 }
 
-/// Reads the list at `key`; no key is an empty list.
+/// Reads the list at `key`; no key is an empty list. A list with a command that cannot be
+/// read is empty as a whole: without its `[takemoney]` the rest must not run.
 pub fn read(node: &Node<'_>, key: &str, mode: Mode) -> Actions {
     let Some(list) = node.get(key) else {
         return Actions::new();
     };
-    list.texts()
-        .iter()
-        .filter(|line| !line.trim().is_empty())
-        .filter_map(|line| match parse(line, mode) {
-            Ok(step) => Some(step),
+    let lines = list.all_texts();
+    let mut broken = lines.is_none();
+    let mut steps = Actions::new();
+    for line in lines.unwrap_or_default() {
+        if line.trim().is_empty() {
+            continue;
+        }
+        match parse(&line, mode) {
+            Ok(step) => steps.push(step),
             Err(problem) => {
-                list.problem(format_args!("`{line}` is skipped: {problem}"));
-                None
+                broken = true;
+                list.problem(format_args!("`{line}` cannot be read: {problem}"));
             }
-        })
-        .collect()
+        }
+    }
+    if broken {
+        list.problem("none of these commands run until all of them can be read");
+        steps.clear();
+    }
+    steps
 }
 
 /// Reads one command.
@@ -398,5 +408,18 @@ mod tests {
         }
         assert!(step("[message] x").action.waits_for_console());
         assert!(!step("[console] x").action.needs_player());
+    }
+
+    #[test]
+    fn one_unreadable_command_locks_its_list() {
+        let yaml = crate::logic::yaml::parse(
+            "a: ['[takemony] 5', '[console] give x diamond']\nb: ['[close]', [x, y]]\n",
+        )
+        .unwrap();
+        let problems = crate::logic::yaml::Problems::default();
+        let root = Node::root(&yaml, &problems);
+        assert!(read(&root, "a", Mode::Auto).is_empty());
+        assert!(read(&root, "b", Mode::Auto).is_empty());
+        assert_eq!(problems.into_list().len(), 4);
     }
 }

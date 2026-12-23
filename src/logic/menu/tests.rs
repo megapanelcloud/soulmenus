@@ -120,3 +120,15 @@ fn the_menus_of_deluxemenus_load() {
         assert!(menu.is_some());
     }
 }
+
+#[test]
+fn what_cannot_be_read_protects_the_menu() {
+    let (menu, problems) = read(
+        "open_permission: [a, b]\nargs:\n  who:\n    requirement:\n      x: {type: perm, permission: a}\n  why: {}\nitems: {}\n",
+    );
+    assert_eq!(menu.permission.as_deref(), Some("soulmenus.menu.test"));
+    let requirement = menu.args[0].requirement.as_ref().unwrap();
+    assert!(!requirement.met(|_| Some(true), |_| {}));
+    assert!(menu.args[1].requirement.is_none());
+    assert!(!problems.is_empty());
+}

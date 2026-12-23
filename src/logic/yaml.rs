@@ -119,6 +119,24 @@ impl<'y> Node<'y> {
         text
     }
 
+    /// Whether it has neither a value nor keys.
+    pub fn is_blank(&self) -> bool {
+        match self.yaml {
+            Yaml::Null => true,
+            Yaml::Hash(keys) => keys.is_empty(),
+            _ => false,
+        }
+    }
+
+    /// As [`texts`](Self::texts), and `None` when an entry is no text.
+    pub fn all_texts(&self) -> Option<Vec<String>> {
+        let expected = match self.yaml {
+            Yaml::Array(items) => items.len(),
+            _ => 1,
+        };
+        Some(self.texts()).filter(|texts| texts.len() == expected)
+    }
+
     /// A list of values, or a single one.
     pub fn texts(&self) -> Vec<String> {
         match self.yaml {

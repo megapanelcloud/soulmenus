@@ -199,8 +199,9 @@ fn read_args(root: &Node<'_>, mode: Mode) -> Vec<Arg> {
     };
     if node.is_section() {
         for (name, entry) in node.entries() {
-            let requirement = (entry.is_section() && entry.get("requirements").is_some())
-                .then(|| Requirements::read(&entry, mode));
+            // Anything written below an argument was meant to check it: a misspelt
+            // `requirements` is never met.
+            let requirement = (!entry.is_blank()).then(|| Requirements::read(&entry, mode));
             add(&name, requirement);
         }
     } else {
@@ -214,7 +215,13 @@ fn read_args(root: &Node<'_>, mode: Mode) -> Vec<Arg> {
 /// `open_permission`: `true` for `soulmenus.menu.<name>`, or a node of its own.
 fn read_permission(root: &Node<'_>, name: &str) -> Option<String> {
     let node = root.get("open_permission")?;
-    match node.text()?.trim() {
+    let own = || Some(format!("soulmenus.menu.{name}"));
+    let Some(text) = node.text() else {
+        // Something was meant to protect the menu.
+        node.problem(format_args!("soulmenus.menu.{name} is used"));
+        return own();
+    };
+    match text.trim() {
         "false" => None,
         "true" => Some(format!("soulmenus.menu.{name}")),
         text => {

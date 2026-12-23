@@ -5,7 +5,7 @@ fn check(text: &str, values: &[(&str, &str)]) -> bool {
     Expr::parse(text)
         .unwrap_or_else(|e| panic!("{text}: {e}"))
         .eval(&Fixed::new(values))
-        .truthy()
+        .is_some_and(|value| value.truthy())
 }
 
 #[test]
@@ -70,4 +70,13 @@ fn hostile_nesting_is_refused() {
     ] {
         assert!(Expr::parse(&text).is_err());
     }
+}
+
+#[test]
+fn unknown_placeholders_are_no_answer() {
+    let eval = |text: &str| Expr::parse(text).unwrap().eval(&Fixed::new(&[]));
+    for text in ["'%a_b%' != 'x'", "%a_b%", "!(%a_b% == 1)"] {
+        assert_eq!(eval(text), None, "{text}");
+    }
+    assert!(eval("false && %a_b%").is_some());
 }

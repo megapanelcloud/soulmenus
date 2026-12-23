@@ -20,7 +20,7 @@ impl Requirements {
         ]);
         let mut checks = Vec::new();
         match node.get("requirements") {
-            Some(list) => {
+            Some(list) if list.is_section() => {
                 for (_, entry) in list.entries() {
                     if entry.is_section() {
                         // A check that cannot be read is never met: a typo must not open
@@ -32,15 +32,20 @@ impl Requirements {
                     }
                 }
             }
-            None => node.problem("`requirements` is missing, so everybody meets it"),
+            _ => {
+                node.problem("a section `requirements` is expected; this is never met");
+                checks.push(Check::never());
+            }
         }
+        let minimum = optional_number(node, "minimum_requirements").unwrap_or_else(|| {
+            // First, so that `stop_at_success` cannot pass it by.
+            checks.insert(0, Check::never());
+            Some(0)
+        });
         Requirements {
             checks,
             deny: actions::read(node, "deny_commands", mode),
-            minimum: node
-                .get("minimum_requirements")
-                .and_then(|n| n.number())
-                .unwrap_or(0),
+            minimum: minimum.unwrap_or(0),
             stop_at_success: node.bool_of("stop_at_success", false),
         }
     }
@@ -79,6 +84,14 @@ const COMMON: [&str; 4] = ["type", "optional", "success_commands", "deny_command
 /// Reports keys that neither every check nor this type has.
 fn only(node: &Node<'_>, keys: &[&str]) {
     node.only(&[&COMMON[..], keys].concat());
+}
+
+/// The number at a key that may be left out; `None` when it is there and no number.
+fn optional_number<T: std::str::FromStr>(node: &Node<'_>, key: &str) -> Option<Option<T>> {
+    match node.get(key) {
+        Some(value) => value.number().map(Some),
+        None => Some(None),
+    }
 }
 
 /// A key without which a check is never met.
@@ -149,10 +162,7 @@ fn permissions(node: &Node<'_>) -> Option<Test> {
         return None;
     };
     let nodes: Vec<Template> = list.texts().iter().map(|t| Template::parse(t)).collect();
-    let minimum = node
-        .get("minimum")
-        .and_then(|n| n.number())
-        .unwrap_or(nodes.len());
+    let minimum = optional_number(node, "minimum")?.unwrap_or(nodes.len());
     Some(Test::Permissions { nodes, minimum })
 }
 
@@ -219,8 +229,8 @@ fn length(node: &Node<'_>) -> Option<Test> {
     only(node, &["input", "min", "max"]);
     Some(Test::Length {
         input: need(node, "input")?,
-        min: node.get("min").and_then(|n| n.number()).unwrap_or(0),
-        max: node.get("max").and_then(|n| n.number()),
+        min: optional_number(node, "min")?.unwrap_or(0),
+        max: optional_number(node, "max")?,
     })
 }
 

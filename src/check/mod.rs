@@ -63,6 +63,7 @@ fn answer(
     };
     let has = |node: &Template| online.has_permission(node.render(viewer).trim()).ok();
     Some(match test {
+        Test::Never => return None,
         Test::Permission(node) => has(node)?,
         Test::Permissions { nodes, minimum } => {
             let mut count = 0;
@@ -100,7 +101,7 @@ fn answer(
                     .remaining(id(player), name.render(viewer).trim(), cooldown::now());
             left > 0
         }
-        Test::Expression(expression) => expression.eval(viewer).truthy(),
+        Test::Expression(expression) => expression.eval(viewer)?.truthy(),
         Test::Text {
             input,
             output,

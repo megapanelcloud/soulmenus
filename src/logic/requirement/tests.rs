@@ -123,16 +123,7 @@ fn broken_ones_never_let_anybody_through() {
     assert_eq!(problems.len(), 6, "{problems:?}");
     assert_eq!(list.checks.len(), 6);
     for check in &list.checks {
-        assert!(
-            matches!(
-                check.test,
-                Test::Permissions {
-                    minimum: usize::MAX,
-                    ..
-                }
-            ) && !check.negate
-                && !check.optional
-        );
+        assert!(matches!(check.test, Test::Never) && !check.negate && !check.optional);
     }
 }
 
@@ -143,4 +134,20 @@ fn texts_and_numbers_compare() {
     assert!(compare(Compare::Contains, false, "abc", "bc"));
     assert!(Order::LessEqual.holds(1.0, 1.0));
     assert!(!Order::Equal.holds(f64::NAN, f64::NAN));
+}
+
+#[test]
+fn a_list_that_cannot_be_read_is_never_met() {
+    for text in [
+        "requirement: {a: {type: perm, permission: x}}",
+        "requirements: [a]",
+        "minimum_requirements: abc\nstop_at_success: true\nrequirements: {a: {type: perm, permission: x, optional: true}}",
+        "requirements: {a: {type: string length, input: x, min: abc}}",
+    ] {
+        let yaml = crate::logic::yaml::parse(text).unwrap();
+        let problems = crate::logic::yaml::Problems::default();
+        let list = Requirements::read(&Node::root(&yaml, &problems), Mode::Auto);
+        assert!(!list.met(|_| Some(true), |_| {}), "{text}");
+        assert!(!problems.into_list().is_empty(), "{text}");
+    }
 }

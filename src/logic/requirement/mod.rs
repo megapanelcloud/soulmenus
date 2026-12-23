@@ -37,6 +37,8 @@ pub struct Check {
 
 #[derive(Clone, Debug)]
 pub enum Test {
+    /// A check that could not be read.
+    Never,
     Permission(Template),
     Permissions {
         nodes: Vec<Template>,
@@ -156,7 +158,9 @@ impl Requirements {
         let mut met = 0;
         for check in &self.checks {
             // `None`: it cannot be answered, which is neither met nor met by its opposite.
-            if test(&check.test).is_some_and(|answer| answer != check.negate) {
+            if !matches!(check.test, Test::Never)
+                && test(&check.test).is_some_and(|answer| answer != check.negate)
+            {
                 met += 1;
                 run(&check.success);
                 if self.stop_at_success && met >= self.minimum {
@@ -176,10 +180,7 @@ impl Requirements {
 impl Check {
     pub(super) fn never() -> Check {
         Check {
-            test: Test::Permissions {
-                nodes: Vec::new(),
-                minimum: usize::MAX,
-            },
+            test: Test::Never,
             negate: false,
             optional: false,
             success: Actions::default(),
