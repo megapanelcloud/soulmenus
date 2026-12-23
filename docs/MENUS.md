@@ -49,7 +49,8 @@ items:
 | `items` | | See [Items](#items) |
 
 Players cannot take or move anything while a menu is open: clicks, drags and the recipe book do
-nothing but what the menu says.
+nothing but what the menu says. The buttons of a window, such as the offers of an enchanting table,
+do nothing.
 
 Window types: `CHEST`, `DISPENSER`, `DROPPER`, `HOPPER`, `SHULKER_BOX`, `FURNACE`, `SMOKER`,
 `BLAST_FURNACE`, `BREWING`, `BEACON`, `ANVIL`, `WORKBENCH`, `ENCHANTING`, `GRINDSTONE`,
@@ -326,6 +327,9 @@ in percent, anywhere in the line: `[message] Lucky! <delay=20> <chance=50>`.
 `[player]` commands behind them in the list wait for that, so they already show the result. When
 the player leaves, console commands, payments and cooldowns of the list still run, up to the first
 `[player]` or `[chat]` that did not.
+
+A teleport to another world takes longer than a tick. Give a `[player]` command that follows such a
+teleport a delay, such as `<delay=10>`, or it runs in the world the player is leaving.
 
 A delayed `[takemoney]`, `[takeitem]`, `[givemoney]`, `[player]` or `[chat]` holds back all that
 follows it in the list: nothing is handed out before the price is paid.

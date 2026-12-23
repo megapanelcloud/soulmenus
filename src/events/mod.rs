@@ -1,6 +1,7 @@
 //! What the plugin listens to.
 
 mod click;
+pub(crate) mod packet;
 mod player;
 
 use soulshale_plugin::{Concurrent, prelude::*};

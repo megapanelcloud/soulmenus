@@ -22,6 +22,7 @@ All notable changes to this project are documented in this file. The format foll
 
 - While a menu is open, the recipe book does nothing: it could move items of a menu into the
   inventory.
+- The buttons of a window do nothing while a menu is open: an enchanting menu could take levels.
 - Values of players add no tags to texts and no SNBT to items.
 - What cannot be read is refused: requirements are not met and command lists do not run.
 - No list hands out goods before its delayed or refused price.

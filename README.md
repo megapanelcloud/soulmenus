@@ -168,7 +168,8 @@ the player data of the server.
 - **Take first, then give.** Put `[takemoney]`, `[takeexp]` or `[takeitem]` before the goods: when
   the player cannot pay, the rest of the list does not run. Do not take a price with a console
   command such as `clear`, which runs a tick later.
-- **Nothing leaves a menu.** Clicks, drags and the recipe book are blocked while a menu is open.
+- **Nothing leaves a menu.** Clicks, drags, the recipe book and the buttons of a window, such as
+  enchanting offers, are blocked while a menu is open.
 - **Texts of players stay texts.** The values of placeholders and arguments are never read as
   placeholders, expressions, click events or further commands.
 - **Mind arguments in commands.** In `[console] give %player_name% {item}` the player writes the rest
