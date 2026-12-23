@@ -1,0 +1,5 @@
+#:schema https://soulshale.org/schemas/soulshale-plugin-1.json
+format = 1
+name = "SoulMenus"
+description = "GUI menus from YAML files: items, requirements, click actions and placeholders. Reads DeluxeMenus menu files."
+category = "utilities"
