@@ -16,8 +16,8 @@ is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md
 > [!TIP]
 > **Need a Minecraft server?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, plugins, console and backups in one panel.
 
-Version 0.1.4, built and tested with Soulshale `0.1.0-beta.38` for Minecraft 26.4.1 (plugin API
-1.0).
+Version 0.1.5, built and tested with Soulshale `0.1.0-beta.39` for Minecraft 26.4.1 (plugin API
+1.0). It needs `0.1.0-beta.39` or newer.
 
 ## Features
 
@@ -221,8 +221,9 @@ the player data of the server.
   `[player] me ...` or `[player] msg ...` in a menu gets past the mute of
   [SoulBans](https://github.com/megapanelcloud/soulbans) and of other chat plugins. Do not put
   commands that write to others with text of the player into a menu.
-- **Nothing leaves a menu.** Clicks, drags, the recipe book and the buttons of a window, such as
-  enchanting offers, are blocked while a menu is open.
+- **Nothing leaves a menu.** Clicks, drags and the recipe book are blocked while a menu is open.
+  Enchanting, stonecutter, loom and beacon windows take no levels, lapis or items either: an
+  enchanting menu shows no offers, and nothing can be selected or confirmed.
 - **Texts of players stay texts.** The values of placeholders and arguments are never read as
   placeholders, expressions, click events or further commands.
 - **Mind arguments in commands.** In `[console] give %player_name% {item}` the player writes the rest

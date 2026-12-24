@@ -54,7 +54,6 @@ impl ConcurrentPlugin for SoulMenus {
         let core = Arc::new(Core::new(config, settings));
         load.channel("bungeecord:main")?;
         events::register(load)?;
-        events::packet::register(&core)?;
         commands::permissions(load)?;
         commands::register(load, &core)?;
         Ok(SoulMenus { core })

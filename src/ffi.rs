@@ -65,7 +65,7 @@ pub fn add_command(name: &str, permission: &str, has_args: bool) -> Result<()> {
     };
     let nodes = [word, args];
     let used = nodes.get(..if has_args { 2 } else { 1 }).unwrap_or(&nodes);
-    raw::commands::add(&CommandSpec {
+    let spec = CommandSpec {
         size: abi::size_of::<CommandSpec>(),
         nodes: Items::new(used),
         execute,
@@ -73,7 +73,10 @@ pub fn add_command(name: &str, permission: &str, has_args: bool) -> Result<()> {
         user: std::ptr::null_mut(),
         flags: 0,
         registries: Items::new(&[]),
-    })
+    };
+    // SAFETY: the nodes and texts live until the call returns, `execute` as long as the
+    // library is loaded, and no user data is passed.
+    unsafe { raw::commands::add(&spec) }
 }
 
 unsafe extern "C" fn execute(

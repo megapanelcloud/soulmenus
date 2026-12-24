@@ -3,6 +3,18 @@
 All notable changes to this project are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.5] - 2026-12-24
+
+### Changed
+
+- Needs Soulshale `0.1.0-beta.39` or newer.
+- Enchanting, stonecutter, loom and beacon menus are protected through the events the server now
+  fires for them, instead of dropping the button packets. Enchanting menus show no offers.
+
+### Fixed
+
+- A modified client could use up the item in the payment slot of a beacon menu.
+
 ## [0.1.4] - 2026-12-24
 
 ### Added
