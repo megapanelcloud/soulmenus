@@ -1,7 +1,7 @@
 # A small shop that takes experience levels, so that it works without an economy plugin.
 # With one, use the requirement "has money" and the action "[takemoney] 100" instead.
 
-menu_title: '&8Shop - &2%player_level% levels'
+menu_title: '&8Shop'
 open_command: levelshop
 size: 27
 # Fills in the title and all items again, here every second.
@@ -9,13 +9,34 @@ refresh: true
 refresh_interval: 1
 
 items:
+  frame:
+    material: BLACK_STAINED_GLASS_PANE
+    slots:
+      - 0-8
+      - 18-26
+    priority: 100
+    hide_tooltip: true
+  background:
+    material: GRAY_STAINED_GLASS_PANE
+    slots:
+      - 9-17
+    priority: 100
+    hide_tooltip: true
+
   apple:
     material: GOLDEN_APPLE
     slot: 12
     amount: 2
     display_name: '&62 golden apples'
+    display_name_de: '&62 goldene Äpfel'
     lore:
       - '&7Price: &f5 levels'
+      - ''
+      - '&e▶ Click to buy'
+    lore_de:
+      - '&7Preis: &f5 Level'
+      - ''
+      - '&e▶ Klicken zum Kaufen'
     # Checked at the click. What a menu hides or shows is not a check: players can click an
     # item that changed a moment ago.
     click_requirement:
@@ -27,19 +48,29 @@ items:
       deny_commands:
         - '[message] &cYou need 5 levels.'
         - '[sound] ENTITY_VILLAGER_NO'
+      deny_commands_de:
+        - '[message] &cDu brauchst 5 Level.'
+        - '[sound] ENTITY_VILLAGER_NO'
     # Take the price first, then hand out the goods.
     click_commands:
       - '[takeexp] 5L'
-      - '[console] give %player_name% golden_apple 2'
+      - '[console] execute as %player_uuid% run give @s golden_apple 2'
       - '[sound] ENTITY_PLAYER_LEVELUP'
       - '[refresh]'
 
   daily:
     material: CHEST
     slot: 14
-    display_name: '&bDaily gift'
+    display_name: '&6Daily gift'
+    display_name_de: '&6Tagesgeschenk'
     lore:
       - '&7Three diamonds, once a day.'
+      - ''
+      - '&e▶ Click to collect'
+    lore_de:
+      - '&7Drei Diamanten, einmal am Tag.'
+      - ''
+      - '&e▶ Klicken zum Abholen'
     enchantment_glint_override: true
     view_requirement:
       requirements:
@@ -53,7 +84,7 @@ items:
           id: daily
     click_commands:
       - '[ephemeralcooldown] daily 24h'
-      - '[console] give %player_name% diamond 3'
+      - '[console] execute as %player_uuid% run give @s diamond 3'
       - '[sound] ENTITY_PLAYER_LEVELUP'
       - '[refresh]'
   daily_waiting:
@@ -61,12 +92,26 @@ items:
     slot: 14
     priority: 2
     display_name: '&7Daily gift'
+    display_name_de: '&7Tagesgeschenk'
     lore:
-      - '&7Come back in &f%soulmenus_ephemeral_cooldown_formatted_daily%&7.'
+      - '&7Already collected. Come back in'
+      - '&f%soulmenus_ephemeral_cooldown_formatted_daily%&7.'
+    lore_de:
+      - '&7Schon abgeholt. Komm in'
+      - '&f%soulmenus_ephemeral_cooldown_formatted_daily% &7wieder.'
 
   back:
     material: ARROW
-    slot: 22
-    display_name: '&7Back'
+    slot: 21
+    display_name: '&7« Back'
+    display_name_de: '&7« Zurück'
     click_commands:
+      - '[sound] UI_BUTTON_CLICK'
       - '[openmenu] main'
+  close:
+    material: BARRIER
+    slot: 22
+    display_name: '&cClose'
+    display_name_de: '&cSchließen'
+    click_commands:
+      - '[close]'

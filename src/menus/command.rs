@@ -7,6 +7,7 @@ use soulshale_plugin::{Ctx, Player, Result, Text, Uuid};
 
 use super::open::{Request, open_later};
 use super::viewer::Viewer;
+use crate::logic::lang;
 use crate::logic::menu::{Menu, fill_args};
 use crate::run::as_player;
 use crate::state::Core;
@@ -30,7 +31,9 @@ pub fn open_by_command(
     };
     let words: Vec<String> = typed.split_whitespace().map(str::to_owned).collect();
     let Some(args) = fill_args(&menu.args, &words) else {
-        return Player::new(player).send(usage(&menu, command, player)?);
+        let language = core.language(player);
+        let menu = menu.in_language(&language);
+        return Player::new(player).send(usage(core, &menu, command, player)?);
     };
     let request = Request {
         player,
@@ -43,7 +46,7 @@ pub fn open_by_command(
     open_later(core, request)
 }
 
-fn usage(menu: &Menu, command: &str, player: Uuid) -> Result<Text> {
+fn usage(core: &Core, menu: &Menu, command: &str, player: Uuid) -> Result<Text> {
     if let Some(usage) = &menu.usage {
         let name = Player::new(player).name()?;
         return Ok(usage.text(&Viewer {
@@ -53,9 +56,12 @@ fn usage(menu: &Menu, command: &str, player: Uuid) -> Result<Text> {
         }));
     }
     let args: Vec<String> = menu.args.iter().map(|a| format!("<{}>", a.name)).collect();
-    Ok(Text::legacy(&format!(
-        "&cUsage: /{command} {}",
-        args.join(" ")
+    let line = format!("/{command} {}", args.join(" "));
+    Ok(Text::mini(&lang::message(
+        None,
+        &core.language(player),
+        "usage",
+        &[("command", &line)],
     )))
 }
 

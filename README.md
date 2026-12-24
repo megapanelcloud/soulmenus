@@ -9,16 +9,16 @@ SoulMenus is a native Soulshale plugin written in Rust. It is a new implementati
 menu files of [DeluxeMenus](https://github.com/HelpChat/DeluxeMenus); it shares no code with it and
 is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md](docs/MIGRATING.md).
 
-![The example main menu and the profile menu](docs/images/menus.png)
+![The example main menu, profile and shop](docs/images/menus.png)
 
-*The example menus `/menu` and the profile on a test server, seen with the free
+*The example menus `/menu`, the profile and `/levelshop` on a test server, seen with the free
 [Minecraft web client](https://github.com/zardoy/minecraft-web-client), not with Mojang's client.*
 
 > [!TIP]
-> **Need a Minecraft server?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/), with console and backups in one panel.
+> **Need a Minecraft server?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, plugins, console and backups in one panel.
 
-Version 0.1.3, built against Soulshale `0.1.0-beta.35` for Minecraft 26.4.1 (plugin API 1.0) and
-tested on Soulshale `0.1.0-beta.37`.
+Version 0.1.4, built and tested with Soulshale `0.1.0-beta.38` for Minecraft 26.4.1 (plugin API
+1.0).
 
 ## Features
 
@@ -33,6 +33,8 @@ tested on Soulshale `0.1.0-beta.37`.
 - Placeholders of every plugin that offers them to the server, for example
   [soulshale-placeholders](https://github.com/MobilGame06/soulshale-placeholders).
 - Legacy colour codes and MiniMessage.
+- Messages in English and German, chosen by the language of the player's game; menu files can
+  bring German texts of their own.
 
 ## Installation
 
@@ -48,7 +50,8 @@ tested on Soulshale `0.1.0-beta.37`.
      operators.
    - An economy plugin for `has money`, `[givemoney]` and `[takemoney]`.
 3. Start the server. The folder `plugins/soulmenus/` gets `config.toml` and `menus/` with three
-   example menus. Type `/menu` to see them.
+   example menus in English and German. Type `/menu` to see them. Menus that are there already are
+   never overwritten.
 
 ## A first menu
 
@@ -68,7 +71,7 @@ items:
       - '&7Hello %player_name%, click to go there.'
     click_commands:
       - '[close]'
-      - '[console] tp %player_name% 0 100 0'
+      - '[console] tp %player_uuid% 0 100 0'
 ```
 
 `/warps` opens it. [docs/MENUS.md](docs/MENUS.md) describes everything a menu file can hold.
@@ -100,6 +103,37 @@ With `as <other>` the placeholders are those of the other player, also in `[cons
 
 The commands of a menu (`open_command`) open that menu only. For players they go before commands
 of the same name of the server and of other plugins; the log says so when a menu is loaded.
+
+## Languages
+
+Players read the plugin's own messages in the language of their game: German for any German
+locale, English for everybody else and for the console. The texts are in [lang/](lang/) and built
+into the plugin. To replace one of the six messages about opening menus, set it under `[messages]`
+in `config.toml`; everybody then reads your text. A config from version 0.1.3 or earlier that
+still holds the old English defaults counts as unchanged.
+
+Menu files are yours, so their texts are shown as written. A text or a list of commands can have
+a twin for another language:
+
+```yaml
+size: 9
+menu_title: '&8Warps'
+menu_title_de: '&8Orte'
+items:
+  spawn:
+    material: COMPASS
+    slot: 4
+    display_name: '&6Spawn'
+    lore:
+      - '&7Click to go there.'
+    lore_de:
+      - '&7Klicke, um dorthin zu reisen.'
+```
+
+The language is the two letters of the player's locale, so `_de` is also used for `de_at` and
+`de_ch`. It works for `menu_title`, `display_name`, `lore`, `args_usage_message` and every key
+that ends in `commands`. A list of commands with a twin is replaced as a whole, so keep prices and
+rewards the same in both.
 
 ## Permissions
 
@@ -169,7 +203,7 @@ a moment old. That is fine to show; to check something at a click, use a require
 | `commands.list_page_size` | `10` | Menus on a page of `/soulmenus list` |
 | `permissions.give_command`, `permissions.take_command` | empty | Console commands of `[givepermission]` and `[takepermission]`, with `{player}`, `{uuid}` and `{permission}`. Empty: soulshale-perms if installed, else a grant that lasts until the player leaves |
 | `placeholders.deluxemenus_names` | `true` | Answer `%deluxemenus_…%`, too |
-| `messages.*` | | Texts in MiniMessage format; an empty text sends nothing |
+| `messages.*` | not set | Your own text for a message, in MiniMessage format; an empty text sends nothing. See [Languages](#languages) |
 
 Running cooldowns are written to `cooldowns.txt` shortly after they change. Stored values belong to
 the player data of the server.
@@ -181,6 +215,13 @@ the player data of the server.
 - **Take first, then give.** Put `[takemoney]`, `[takeexp]` or `[takeitem]` before the goods: when
   the player cannot pay, the rest of the list does not run. Do not take a price with a console
   command such as `clear`, which runs a tick later.
+- **UUIDs in console commands.** Use `%player_uuid%`, not `%player_name%`: on a server without
+  online mode a player can be called `@a`, which a command reads as every player. `give` and other commands for
+  players only do not take a UUID; write `execute as %player_uuid% run give @s diamond`.
+- **Mutes do not reach menus.** A `[player]` command runs without the server seeing it typed, so
+  `[player] me ...` or `[player] msg ...` in a menu gets past the mute of
+  [SoulBans](https://github.com/megapanelcloud/soulbans) and of other chat plugins. Do not put
+  commands that write to others with text of the player into a menu.
 - **Nothing leaves a menu.** Clicks, drags, the recipe book and the buttons of a window, such as
   enchanting offers, are blocked while a menu is open.
 - **Texts of players stay texts.** The values of placeholders and arguments are never read as
@@ -210,7 +251,8 @@ as new as the one the plugin was built with uses (2.34 on Ubuntu 22.04).
 
 SoulMenus is licensed under the [Apache License 2.0](LICENSE). The licences of the libraries
 compiled into it are in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES); the `.soul` package also
-carries the notices of the Rust standard library.
+carries the notices of the Rust standard library. The MegaPanel name and logo are not covered by
+the Apache-2.0 license.
 
 ---
 Made by [MegaPanel](https://megapanel.cloud/) · Host your Soulshale server now at [megapanel.cloud](https://megapanel.cloud/)

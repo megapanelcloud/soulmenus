@@ -2,11 +2,13 @@
 
 mod items;
 mod kind;
+mod localize;
 mod read;
 #[cfg(test)]
 mod tests;
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use crate::logic::actions::Actions;
 use crate::logic::items::Look;
@@ -42,6 +44,20 @@ pub struct Menu {
     pub items: Vec<Item>,
     /// For each slot the items that may stand there, the first choice first.
     pub slots: Vec<Vec<usize>>,
+    /// The menu for readers of other languages, by language code.
+    pub variants: BTreeMap<String, Arc<Menu>>,
+}
+
+impl Menu {
+    /// The menu as a reader of a language sees it.
+    pub fn in_language(self: &Arc<Self>, language: &str) -> Arc<Menu> {
+        Arc::clone(self.variants.get(language).unwrap_or(self))
+    }
+
+    /// Whether this is `menu` or one of its variants.
+    pub fn is_of(self: &Arc<Self>, menu: &Arc<Menu>) -> bool {
+        Arc::ptr_eq(self, menu) || menu.variants.values().any(|v| Arc::ptr_eq(self, v))
+    }
 }
 
 /// The kind of window.

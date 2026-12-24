@@ -4,6 +4,7 @@ use soulshale_plugin::Invocation;
 use soulshale_plugin::prelude::*;
 
 use crate::config::message;
+use crate::logic::lang;
 use crate::logic::markup::words;
 use crate::state::Core;
 
@@ -28,10 +29,21 @@ impl Asker {
         self.say(&Text::mini(text));
     }
 
+    /// The language of who asked; English for the console.
+    pub(super) fn language(self, core: &Core) -> String {
+        self.0.map(|p| core.language(p.uuid())).unwrap_or_default()
+    }
+
+    /// A message the config can replace.
     pub(super) fn configured(self, core: &Core, key: &str, values: &[(&str, &str)]) {
-        if let Some(text) = message(&core.config, key, values) {
+        if let Some(text) = message(&core.config, &self.language(core), key, values) {
             self.say(&text);
         }
+    }
+
+    /// A message of the plugin behind its prefix.
+    pub(super) fn tell(self, core: &Core, key: &str, values: &[(&str, &str)]) {
+        self.mini(&lang::message(None, &self.language(core), key, values));
     }
 
     pub(super) fn may(self, node: &str) -> bool {

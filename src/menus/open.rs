@@ -57,7 +57,12 @@ pub fn open_later(core: &Arc<Core>, request: Request) -> Result<()> {
     run_on(Owner::of_entity(request.player), 0, move |ctx| {
         let player = Player::new(request.player);
         if open(&core, ctx, request)? == Opened::NoPermission
-            && let Some(text) = message(&core.config, "no_menu_permission", &[])
+            && let Some(text) = message(
+                &core.config,
+                &core.language(player.uuid()),
+                "no_menu_permission",
+                &[],
+            )
         {
             player.send(text)?;
         }
@@ -76,6 +81,7 @@ pub fn open(core: &Arc<Core>, ctx: &Ctx<'_>, request: Request) -> Result<Opened>
         trusted,
         depth,
     } = request;
+    let menu = menu.in_language(&core.language(player));
     let who = Player::new(player);
     if let Some(node) = &menu.permission
         && !trusted

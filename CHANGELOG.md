@@ -3,6 +3,23 @@
 All notable changes to this project are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.1.4] - 2026-12-24
+
+### Added
+
+- German messages, chosen by the language of the player's game.
+- Menu files can have texts and commands for other languages: `menu_title_de`, `display_name_de`,
+  `lore_de`, `args_usage_message_de` and `..._commands_de`.
+- Clickable help and list pages, and completion of the page number.
+
+### Changed
+
+- Messages have the prefix `SoulMenus »`. The `[messages]` section of a new `config.toml` is
+  commented out; texts you wrote stay, and old defaults are replaced by the new texts.
+- The example menus of a new server have a frame, a close button, tooltips that say what a click
+  does and German texts, and give items by UUID. Menus you have are not touched.
+- Built against Soulshale `0.1.0-beta.38`.
+
 ## [0.1.3] - 2026-12-23
 
 ### Changed

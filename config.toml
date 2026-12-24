@@ -45,11 +45,13 @@ take_command = ""
 # Answer %deluxemenus_...% like %soulmenus_...%, for menus and other files from DeluxeMenus.
 deluxemenus_names = true
 
-# Messages in MiniMessage format. An empty text sends nothing.
+# Players read the plugin's messages in the language of their game: English and German are
+# built in. To write your own text, remove the # in front of its line: everybody then reads it,
+# in MiniMessage format. An empty text sends nothing.
 [messages]
-no_menu_permission = "<red>You may not open this menu."
-players_only = "<red>Only players can open menus. Name a player: /soulmenus open <white><menu></white> <white>\\<player></white>"
-unknown_menu = "<red>There is no menu <white><menu></white>."
-not_opened = "<yellow><white><player></white> does not meet the requirements of <white><menu></white>."
-opened = "<gray>Opened <white><menu></white> for <white><player></white>."
-exempt = "<red>Menus cannot be opened with the placeholders of <white><player></white>."
+# no_menu_permission = "<red>You may not open this menu."
+# players_only = "<red>Only players can open menus."
+# unknown_menu = "<red>There is no menu <white><menu></white>."
+# not_opened = "<yellow><white><player></white> does not meet the requirements of <white><menu></white>."
+# opened = "<gray>Opened <white><menu></white> for <white><player></white>."
+# exempt = "<red>Menus cannot be opened with the placeholders of <white><player></white>."

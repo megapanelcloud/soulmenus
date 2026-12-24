@@ -44,7 +44,7 @@ pub fn shut(core: &Core, ctx: &Ctx<'_>, session: &Session) -> Result<()> {
 pub fn shut_outdated(core: &Arc<Core>) {
     for session in core.sessions() {
         let current = core.menu(&session.menu.name);
-        if current.is_some_and(|menu| Arc::ptr_eq(&menu, &session.menu)) {
+        if current.is_some_and(|menu| session.menu.is_of(&menu)) {
             continue;
         }
         let core = Arc::clone(core);

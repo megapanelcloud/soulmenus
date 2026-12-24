@@ -20,7 +20,7 @@ pub(crate) fn reload(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
     let asker = Asker::of(inv);
     // Two at once could finish out of order and leave the older files loaded.
     if core.reloading.swap(true, Ordering::SeqCst) {
-        asker.mini("<red>A reload is running already.");
+        asker.tell(core, "reload.running", &[]);
         return Ok(0);
     }
     let name = inv.string("menu").map(str::to_owned);
@@ -39,7 +39,7 @@ pub(crate) fn reload(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
         };
         core.reloading.store(false, Ordering::SeqCst);
         match report {
-            Some(report) => reloaded(asker, &report),
+            Some(report) => reloaded(&core, asker, &report),
             None => {
                 let name = name.unwrap_or_default();
                 asker.configured(&core, "unknown_menu", &[("menu", &name)]);
@@ -53,28 +53,31 @@ pub(crate) fn reload(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
     Ok(1)
 }
 
-fn reloaded(asker: Asker, report: &Report) {
+fn reloaded(core: &Core, asker: Asker, report: &Report) {
     let count = report.problems.len();
-    asker.mini(&format!(
-        "<gray>Loaded <white>{}</white> menus{}",
-        report.menus,
-        match count {
-            0 => ".".to_owned(),
-            1 => ", <red>with 1 problem:".to_owned(),
-            n => format!(", <red>with {n} problems:"),
-        }
-    ));
+    let menus = report.menus.to_string();
+    let key = match count {
+        0 => "reload.done",
+        1 => "reload.problem",
+        _ => "reload.problems",
+    };
+    asker.tell(
+        core,
+        key,
+        &[("count", &menus), ("problems", &count.to_string())],
+    );
     // The console has them in the log.
     if asker.0.is_none() {
         return;
     }
     for problem in report.problems.iter().take(SHOWN_PROBLEMS) {
-        asker.mini(&format!("<gray>- <red>{}", escape(problem)));
+        asker.mini(&format!(
+            "<dark_gray>-</dark_gray> <red>{}",
+            escape(problem)
+        ));
     }
     if count > SHOWN_PROBLEMS {
-        asker.mini(&format!(
-            "<gray>and {} more in the log",
-            count - SHOWN_PROBLEMS
-        ));
+        let more = (count - SHOWN_PROBLEMS).to_string();
+        asker.tell(core, "reload.more", &[("count", &more)]);
     }
 }

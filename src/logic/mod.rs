@@ -6,6 +6,7 @@ pub(crate) mod cooldown;
 pub(crate) mod exp;
 pub(crate) mod expr;
 pub(crate) mod items;
+pub(crate) mod lang;
 pub(crate) mod markup;
 pub(crate) mod matching;
 pub(crate) mod menu;

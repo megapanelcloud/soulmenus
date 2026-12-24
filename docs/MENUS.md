@@ -199,7 +199,7 @@ of an item, and below an argument.
 ```yaml
 click_commands:
   - '[takemoney] 100'
-  - '[console] give %player_name% diamond 1'
+  - '[console] execute as %player_uuid% run give @s diamond 1'
 click_requirement:
   minimum_requirements: 1
   stop_at_success: true
@@ -257,7 +257,7 @@ asked for. With `material: AIR` it asks for a free slot.
 ```yaml
 click_commands:
   - '[takeitem] emerald 5'
-  - '[console] give %player_name% elytra 1'
+  - '[console] execute as %player_uuid% run give @s elytra 1'
 click_requirement:
   requirements:
     price:
@@ -303,7 +303,7 @@ in percent, anywhere in the line: `[message] Lucky! <delay=20> <chance=50>`.
 | `[jsonbroadcast] {"text":"Hello"}` | The same as a JSON text; also `[broadcastjson]` |
 | `[chat] Hello` | The player says it in the chat. A text that starts with `/` runs as a command of the player |
 | `[player] spawn` | The player runs a command, with their own permissions; also `[commandevent]` |
-| `[console] give %player_name% diamond` | The console runs a command |
+| `[console] execute as %player_uuid% run give @s diamond` | The console runs a command |
 | `[log] INFO %player_name% bought it` | A line in the log: `INFO`, `WARN` or `ERROR` |
 | `[openmenu] shop tools` | Opens a menu, with arguments; also `[openguimenu]` |
 | `[close]` | Runs the `close_commands` and closes the menu |
@@ -362,6 +362,9 @@ click_commands:
 ```
 
 ## Texts
+
+A text or a list of commands can have a twin for players of another language, such as `lore_de`
+next to `lore`, see [Languages](../README.md#languages).
 
 - **Legacy codes:** `&6`, `&l`, `&#ff8800`.
 - **MiniMessage:** `<gold>`, `<gradient:red:blue>`, `<click:run_command:'/shop'>`. With

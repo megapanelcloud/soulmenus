@@ -145,3 +145,8 @@ pub fn upright(text: &Text) -> Text {
 pub fn escape(text: &str) -> String {
     text.replace('\\', "\\\\").replace('<', "\\<")
 }
+
+/// Escapes a text for the inside of a quoted argument of a tag, such as `<click:…:'here'>`.
+pub fn quote(text: &str) -> String {
+    escape(text).replace('\'', "\\'")
+}

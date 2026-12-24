@@ -1,8 +1,9 @@
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use super::*;
 use crate::logic::actions::Action;
-use crate::logic::markup::Mode;
+use crate::logic::markup::{Markup, Mode};
 
 fn read(text: &str) -> (Menu, Vec<String>) {
     let (menu, problems) = Menu::read("test", text, Mode::Auto);
@@ -131,4 +132,45 @@ fn what_cannot_be_read_protects_the_menu() {
     assert!(!requirement.met(|_| Some(true), |_| {}));
     assert!(menu.args[1].requirement.is_none());
     assert!(!problems.is_empty());
+}
+
+#[test]
+fn twins_replace_texts_and_commands_for_their_language() {
+    let (menu, problems) = read(
+        "menu_title: Hello\nmenu_title_de: Hallo\nsize: 9\nitems:\n  a:\n    material: STONE\n    slot: 0\n\
+         \x20   display_name: Buy\n    display_name_de: Kaufen\n\
+         \x20   click_commands: ['[message] no']\n    click_commands_de: ['[message] nein']\n",
+    );
+    assert_eq!(problems, Vec::<String>::new());
+    let menu = Arc::new(menu);
+    let german = menu.in_language("de");
+    assert!(!Arc::ptr_eq(&menu, &german));
+    assert!(Arc::ptr_eq(&menu, &menu.in_language("fr")));
+    assert!(german.is_of(&menu) && menu.is_of(&menu));
+    assert_eq!(german.title, Markup::parse("Hallo", Mode::Auto));
+    assert_eq!(menu.title, Markup::parse("Hello", Mode::Auto));
+    let commands = |menu: &Menu| format!("{:?}", menu.items[0].clicks.any);
+    assert!(commands(&german).contains("nein") && !commands(&menu).contains("nein"));
+}
+
+#[test]
+fn keys_that_only_look_like_twins_are_still_reported() {
+    let (menu, problems) = read("size_de: 9\nitems:\n  a: {material: STONE, slot: 0}\n");
+    assert!(menu.variants.is_empty());
+    assert!(
+        problems.iter().any(|p| p.contains("size_de")),
+        "{problems:?}"
+    );
+}
+
+#[test]
+fn the_examples_speak_german_too() {
+    for (name, text) in crate::storage::EXAMPLES {
+        let (menu, problems) = Menu::read(name, text, Mode::Auto);
+        assert_eq!(problems, Vec::<String>::new(), "{name}");
+        assert!(
+            menu.is_some_and(|m| m.variants.contains_key("de")),
+            "{name}"
+        );
+    }
 }

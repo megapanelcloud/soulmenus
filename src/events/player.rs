@@ -16,6 +16,12 @@ pub(super) fn register(load: &mut Load<SoulMenus, Concurrent>) -> Result<()> {
             menus::on_close(&this.core, ctx, e.player(), e.container());
             Ok(())
         })?;
+    // Sent as the player joins and on every change.
+    load.on::<event::PlayerClientOptions>()
+        .handle(|this, _, e| {
+            this.core.set_locale(e.player(), e.locale());
+            Ok(())
+        })?;
     load.on::<event::PlayerCommand>()
         .ignore_cancelled()
         .handle(|this, _, e| {

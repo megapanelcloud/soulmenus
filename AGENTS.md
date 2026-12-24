@@ -9,7 +9,7 @@ with examples.
 ## This plugin
 
 - Kind: native (Rust)
-- Oldest Soulshale release supported: `v0.1.0-beta.35+mc26.4.1` (the SDK is pinned to it in
+- Oldest Soulshale release supported: `v0.1.0-beta.38+mc26.4.1` (the SDK is pinned to it in
   `Cargo.toml`)
 - Build: `cargo build --release`; `scripts/package.sh` writes the `.soul` package
 - Test: `cargo test` for the logic; on a local server with
@@ -32,6 +32,7 @@ with examples.
 | `src/placeholders.rs` | The placeholder API |
 | `src/ffi.rs` | The only `unsafe` code: commands added after `load` |
 | `menus/`, `config.toml` | Example menus and default config |
+| `lang/` | The plugin's own messages; English and German with the same keys |
 
 A new feature gets a file of its own.
 
@@ -64,7 +65,9 @@ A new feature gets a file of its own.
   and files.
 - **Menus stay closed boxes.** Cancel every click, drag and recipe book click while a menu is open.
 - **Fail closed.** What cannot be read or answered is not met and does not run.
-- **Texts.** Menu texts come from the menu files, messages from `[messages]` in `config.toml`.
+- **Texts.** Menu texts come from the menu files, messages from `lang/`; `[messages]` in
+  `config.toml` replaces some of them. Never put a player name into a console command of an
+  example, use the UUID.
 - **Least rights.** Permission nodes with safe defaults; register only `soulmenus.*` nodes.
 - **Compatibility.** SemVer for the plugin, a changelog entry per release; keep the SDK pinned to
   the oldest supported Soulshale release. Keep the format of menu files, the commands, permissions

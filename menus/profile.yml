@@ -1,17 +1,35 @@
 # Shows the player who opens it.
 
 menu_title: '&8Profile of %player_name%'
+menu_title_de: '&8Profil von %player_name%'
 size: 27
 # Fills in the items with "update: true" again, here every second.
 update_interval: 1
 
 items:
+  frame:
+    material: BLACK_STAINED_GLASS_PANE
+    slots:
+      - 0-8
+      - 18-26
+    priority: 100
+    hide_tooltip: true
+  background:
+    material: GRAY_STAINED_GLASS_PANE
+    slots:
+      - 9-17
+    priority: 100
+    hide_tooltip: true
+
   head:
     material: head-%player_name%
     slot: 11
-    display_name: '&e%player_name%'
+    display_name: '&6%player_name%'
     lore:
       - '&7World: &f%player_world%'
+      - '&7Ping: &f%player_ping% ms'
+    lore_de:
+      - '&7Welt: &f%player_world%'
       - '&7Ping: &f%player_ping% ms'
     update: true
 
@@ -23,26 +41,48 @@ items:
     lore:
       - ''
       - '&8You hold this item.'
+    lore_de:
+      - ''
+      - '&8Das hältst du in der Hand.'
     update: true
 
   # A value that is saved with the player.
   clicks:
     material: STONE_BUTTON
     slot: 15
-    display_name: '&fClicks: &a%soulmenus_meta_example_clicks_INTEGER_0%'
+    display_name: '&6Counter: &f%soulmenus_meta_example_clicks_INTEGER_0%'
+    display_name_de: '&6Zähler: &f%soulmenus_meta_example_clicks_INTEGER_0%'
     lore:
-      - '&7Left click: one more'
-      - '&7Right click: start again'
+      - '&7Saved with your player.'
+      - ''
+      - '&e▶ Left click: one more'
+      - '&e▶ Right click: start again'
+    lore_de:
+      - '&7Wird bei deinem Spieler gespeichert.'
+      - ''
+      - '&e▶ Linksklick: eins mehr'
+      - '&e▶ Rechtsklick: von vorn'
     left_click_commands:
       - '[meta] add example_clicks INTEGER 1'
+      - '[sound] UI_BUTTON_CLICK'
       - '[refresh]'
     right_click_commands:
       - '[meta] remove example_clicks'
+      - '[sound] UI_BUTTON_CLICK'
       - '[refresh]'
 
   back:
     material: ARROW
-    slot: 22
-    display_name: '&7Back'
+    slot: 21
+    display_name: '&7« Back'
+    display_name_de: '&7« Zurück'
     click_commands:
+      - '[sound] UI_BUTTON_CLICK'
       - '[openmenu] main'
+  close:
+    material: BARRIER
+    slot: 22
+    display_name: '&cClose'
+    display_name_de: '&cSchließen'
+    click_commands:
+      - '[close]'

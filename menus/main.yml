@@ -2,28 +2,46 @@
 #
 # Every menu is a file in this folder; its name is the file name without ".yml".
 # After a change: /soulmenus reload main
+#
+# A text or a list of commands can have a twin for another language: players whose game is
+# set to German see "menu_title_de", "display_name_de", "lore_de" and "..._commands_de".
 
-menu_title: '&8&lMain menu'
+menu_title: '&8Main menu'
+menu_title_de: '&8Hauptmenü'
 open_command: menu
 size: 27
 
 items:
-  # Fills all slots nobody else wants: higher priority numbers come last.
+  # Items on the same slot: the lowest priority number wins. The frame and the background fill
+  # what nobody else wants.
+  frame:
+    material: BLACK_STAINED_GLASS_PANE
+    slots:
+      - 0-8
+      - 18-26
+    priority: 100
+    hide_tooltip: true
   background:
     material: GRAY_STAINED_GLASS_PANE
     slots:
-      - 0-26
+      - 9-17
     priority: 100
     hide_tooltip: true
 
   profile:
     material: head-%player_name%
     slot: 11
-    display_name: '&e%player_name%'
+    display_name: '&6%player_name%'
     lore:
-      - '&7Look at your profile.'
+      - '&7Your world, your ping and'
+      - '&7what you are holding.'
       - ''
-      - '&aClick to open'
+      - '&e▶ Click to open'
+    lore_de:
+      - '&7Deine Welt, dein Ping und'
+      - '&7was du in der Hand hältst.'
+      - ''
+      - '&e▶ Klicken zum Öffnen'
     click_commands:
       - '[sound] UI_BUTTON_CLICK'
       - '[openmenu] profile'
@@ -31,11 +49,17 @@ items:
   shop:
     material: EMERALD
     slot: 13
-    display_name: '&aShop'
+    display_name: '&6Shop'
     lore:
-      - '&7Swap experience for items.'
+      - '&7Swap experience levels for items'
+      - '&7and pick up your daily gift.'
       - ''
-      - '&aClick to open'
+      - '&e▶ Click to open'
+    lore_de:
+      - '&7Tausche Erfahrungslevel gegen Items'
+      - '&7und hole dein Tagesgeschenk ab.'
+      - ''
+      - '&e▶ Klicken zum Öffnen'
     click_commands:
       - '[sound] UI_BUTTON_CLICK'
       - '[openmenu] shop'
@@ -46,9 +70,16 @@ items:
     material: COMMAND_BLOCK
     slot: 15
     priority: 1
-    display_name: '&cStaff'
+    display_name: '&6Staff'
+    display_name_de: '&6Team'
     lore:
       - '&7Only staff sees this item.'
+      - ''
+      - '&e▶ Click to say hello'
+    lore_de:
+      - '&7Das sieht nur das Team.'
+      - ''
+      - '&e▶ Klicken zum Begrüßen'
     view_requirement:
       requirements:
         staff:
@@ -56,13 +87,21 @@ items:
           permission: soulmenus.example.staff
     click_commands:
       - '[message] &7Hello, staff member &f%player_name%&7!'
+    click_commands_de:
+      - '[message] &7Hallo, Teammitglied &f%player_name%&7!'
   website:
     material: BOOK
     slot: 15
     priority: 2
-    display_name: '<gradient:#5e9bff:#b07cff>Website</gradient>'
+    display_name: '<gradient:#ffc94d:#ffa033>Website</gradient>'
     lore:
       - '<gray>Texts can also be MiniMessage.'
+      - ''
+      - '<yellow>▶ Click for the link'
+    lore_de:
+      - '<gray>Texte dürfen auch MiniMessage sein.'
+      - ''
+      - '<yellow>▶ Klicken für den Link'
     click_commands:
       - '[close]'
       - "[minimessage] <click:open_url:'https://soulshale.org'><aqua><u>soulshale.org</u></aqua></click>"
@@ -71,5 +110,6 @@ items:
     material: BARRIER
     slot: 22
     display_name: '&cClose'
+    display_name_de: '&cSchließen'
     click_commands:
       - '[close]'

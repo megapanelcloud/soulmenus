@@ -1,7 +1,11 @@
 //! Reads the keys of a menu.
 
+use std::collections::BTreeMap;
+use std::sync::Arc;
+
 use super::items::read_items;
 use super::kind::TYPES;
+use super::localize::{languages, localize};
 use super::{Arg, Kind, MAX_SIZE, Menu};
 use crate::logic::actions::{self, Actions};
 use crate::logic::markup::{Markup, Mode};
@@ -40,9 +44,29 @@ impl Menu {
             Ok(file) => file,
             Err(e) => return (None, vec![e]),
         };
-        let problems = Problems::default();
-        let menu = Menu::read_root(name, &Node::root(&file, &problems), mode);
-        (menu, problems.into_list())
+        let read = |language: Option<&str>| {
+            let file = localize(&file, language);
+            let problems = Problems::default();
+            let menu = Menu::read_root(name, &Node::root(&file, &problems), mode);
+            (menu, problems.into_list())
+        };
+        let (mut menu, mut problems) = read(None);
+        if let Some(menu) = &mut menu {
+            for language in languages(&file) {
+                let (variant, found) = read(Some(&language));
+                // Only what the twins add; the rest is listed already.
+                let new: Vec<String> = found
+                    .into_iter()
+                    .filter(|p| !problems.contains(p))
+                    .map(|p| format!("in `{language}`: {p}"))
+                    .collect();
+                problems.extend(new);
+                if let Some(variant) = variant {
+                    menu.variants.insert(language, Arc::new(variant));
+                }
+            }
+        }
+        (menu, problems)
     }
 
     /// A menu without items or commands.
@@ -68,6 +92,7 @@ impl Menu {
             update: None,
             items: Vec::new(),
             slots: Vec::new(),
+            variants: BTreeMap::new(),
         }
     }
 
@@ -123,6 +148,7 @@ impl Menu {
                 .then(|| interval("update_interval")),
             items,
             slots,
+            variants: BTreeMap::new(),
         };
         if menu.items.is_empty() {
             root.problem("the menu has no items");

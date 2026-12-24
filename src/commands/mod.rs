@@ -18,7 +18,8 @@ use soulshale_plugin::prelude::*;
 use soulshale_plugin::{Concurrent, Invocation};
 
 use crate::SoulMenus;
-use crate::logic::markup::escape;
+use crate::logic::lang;
+use crate::logic::markup::{escape, quote};
 use crate::logic::menu::Menu;
 use crate::state::Core;
 use asker::Asker;
@@ -38,41 +39,21 @@ pub(crate) const EXEMPT: &str = "soulmenus.placeholders.exempt";
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-/// The subcommands: permission below [`ROOT`], usage and what it does.
-const HELP: &[(&str, &str, &str)] = &[
-    ("open", "open <menu> [player] [arguments]", "opens a menu"),
-    (
-        "open.as",
-        "open <menu> <player> as <other> [arguments]",
-        "opens it with the placeholders of another player",
-    ),
-    ("list", "list [page]", "lists the menus"),
-    (
-        "refresh",
-        "refresh <menu>",
-        "refreshes it for everybody who has it open",
-    ),
-    (
-        "reload",
-        "reload [menu]",
-        "reads the config and the menus again",
-    ),
-    (
-        "meta",
-        "meta <player> list|show|set|add|subtract|switch|remove …",
-        "shows and changes the values of a player",
-    ),
-    (
-        "execute",
-        "execute <player> <action>",
-        "runs an action such as [message] Hi",
-    ),
+/// The subcommands: permission below [`ROOT`] and what a click on the help types.
+const HELP: &[(&str, &str)] = &[
+    ("open", "open "),
+    ("open.as", "open "),
+    ("list", "list"),
+    ("refresh", "refresh "),
+    ("reload", "reload"),
+    ("meta", "meta "),
+    ("execute", "execute "),
 ];
 
 /// Registers the permissions. Done in `load`, as the commands.
 pub fn permissions(load: &mut Load<SoulMenus, Concurrent>) -> Result<()> {
     load.permission(ROOT, PermissionDefault::Op)?;
-    for (node, ..) in HELP {
+    for (node, _) in HELP {
         load.permission(&format!("{ROOT}.{node}"), PermissionDefault::Op)?;
     }
     load.permission(&format!("{ROOT}.open.others"), PermissionDefault::Op)?;
@@ -98,14 +79,17 @@ fn tree(name: &str) -> Tree {
     let sub = |name: &str| Command::literal(name).requires(&node(name));
     Command::literal(name)
         .requires(ROOT)
-        .executes(|_, _, inv| help(inv))
-        .then(Command::literal("help").executes(|_, _, inv| help(inv)))
+        .executes(|this: &SoulMenus, _, inv| help(&this.core, inv))
+        .then(Command::literal("help").executes(|this: &SoulMenus, _, inv| help(&this.core, inv)))
         .then(sub("open").then(open_tree()))
         .then(
             sub("list")
                 .executes(|this, _, inv| list(&this.core, inv))
                 .then(
                     Command::argument("page", ArgType::Word)
+                        .suggests(|this: &SoulMenus, _, request| {
+                            Ok(page_suggestions(&this.core, request.remaining()))
+                        })
                         .executes(|this: &SoulMenus, _, inv| list(&this.core, inv)),
                 ),
         )
@@ -128,6 +112,15 @@ fn tree(name: &str) -> Tree {
         )
 }
 
+fn page_suggestions(core: &Core, typed: &str) -> Vec<String> {
+    let pages = list::pages(core.menus.get().len(), core.settings.get().page_size);
+    (1..=pages)
+        .map(|p| p.to_string())
+        .chain(["all".to_owned()])
+        .filter(|p| p.starts_with(typed))
+        .collect()
+}
+
 pub(crate) fn menu_argument() -> Tree {
     Command::argument("menu", ArgType::Word).suggests(|this: &SoulMenus, _, request| {
         let typed = request.remaining().to_lowercase();
@@ -140,16 +133,23 @@ pub(crate) fn menu_argument() -> Tree {
     })
 }
 
-fn help(inv: &Invocation<'_>) -> Result<i32> {
+fn help(core: &Core, inv: &Invocation<'_>) -> Result<i32> {
     let asker = Asker::of(inv);
-    asker.mini(&format!("<gold>SoulMenus</gold> <gray>{VERSION}"));
-    for (name, usage, what) in HELP {
-        if asker.may(&node(name)) {
-            asker.mini(&format!(
-                "<yellow>/soulmenus {}</yellow> <gray>{what}",
-                escape(usage)
-            ));
+    let language = asker.language(core);
+    let text = |key: &str| lang::text(&language, key);
+    asker.mini(&lang::fill(text("help.title"), &[("version", VERSION)]));
+    for (name, typed) in HELP {
+        if !asker.may(&node(name)) {
+            continue;
         }
+        let usage = lang::text(&language, &format!("help.{name}.usage"));
+        let about = lang::text(&language, &format!("help.{name}.about"));
+        asker.mini(&format!(
+            "<click:suggest_command:'/soulmenus {typed}'><hover:show_text:'{}'><gold>/soulmenus {}</gold> <gray>{}</gray></hover></click>",
+            quote(text("help.click")),
+            escape(usage),
+            escape(about)
+        ));
     }
     Ok(1)
 }

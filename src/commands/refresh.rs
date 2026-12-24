@@ -6,7 +6,6 @@ use soulshale_plugin::prelude::*;
 use soulshale_plugin::{Invocation, scheduler::run_on};
 
 use super::{Asker, find_menu};
-use crate::logic::markup::escape;
 use crate::menus;
 use crate::state::Core;
 
@@ -25,9 +24,10 @@ pub(crate) fn refresh(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
         });
         count += i32::from(task.is_ok());
     }
-    Asker::of(inv).mini(&format!(
-        "<gray>Refreshed <white>{}</white> for {count} players.",
-        escape(&menu.name)
-    ));
+    Asker::of(inv).tell(
+        core,
+        "refresh.done",
+        &[("menu", &menu.name), ("count", &count.to_string())],
+    );
     Ok(count)
 }

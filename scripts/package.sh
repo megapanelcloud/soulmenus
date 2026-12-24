@@ -26,6 +26,7 @@ export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$PWD=soulmenus --remap-path
 cargo build --locked --release --target-dir target/package
 mkdir -p "$out/native/$target" "$out/docs" dist
 cp "target/package/release/$library" "$out/native/$target/"
+cp -r lang "$out/"
 cp plugin.toml README.md CHANGELOG.md "$out/"
 cp docs/*.md "$out/docs/"
 cp -r docs/images "$out/docs/"

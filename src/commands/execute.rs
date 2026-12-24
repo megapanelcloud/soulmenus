@@ -7,7 +7,7 @@ use soulshale_plugin::{Invocation, scheduler::run_on};
 
 use super::Asker;
 use crate::logic::actions;
-use crate::logic::markup::{Markup, Mode, escape};
+use crate::logic::markup::{Markup, Mode};
 use crate::logic::menu::Menu;
 use crate::run::run;
 use crate::state::{Core, Session, View};
@@ -22,7 +22,7 @@ pub(crate) fn execute(core: &Arc<Core>, _: &Ctx<'_>, inv: &Invocation<'_>) -> Re
     let step = match actions::parse(line, mode) {
         Ok(step) => step,
         Err(why) => {
-            asker.mini(&format!("<red>{}", escape(&why)));
+            asker.tell(core, "error", &[("reason", &why)]);
             return Ok(0);
         }
     };
@@ -33,10 +33,7 @@ pub(crate) fn execute(core: &Arc<Core>, _: &Ctx<'_>, inv: &Invocation<'_>) -> Re
             None => Arc::new(without_menu(player)?),
         };
         run(&core, ctx, &session, &[step], 0);
-        asker.mini(&format!(
-            "<gray>Ran the action for <white>{}",
-            escape(&session.player_name)
-        ));
+        asker.tell(&core, "execute.done", &[("player", &session.player_name)]);
         Ok(())
     })?;
     Ok(1)

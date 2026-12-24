@@ -10,6 +10,7 @@ use soulshale_plugin::{Config, Uuid};
 use crate::config::Settings;
 use crate::logic::cooldown::Cooldowns;
 use crate::logic::items::Rendered;
+use crate::logic::lang;
 use crate::logic::menu::Menu;
 use crate::logic::meta::Values;
 
@@ -99,6 +100,8 @@ impl Session {
 struct Online {
     session: Option<Arc<Session>>,
     last_menu: Option<String>,
+    /// The language of the client, such as `de`.
+    language: String,
     /// The values of `[meta]`, copied for placeholders, which are asked for on any thread.
     meta: Values,
     /// Clicks before this time are ignored.
@@ -158,6 +161,19 @@ impl Core {
     /// Reads without adding a player who left.
     fn look<R>(&self, player: Uuid, f: impl FnOnce(&Online) -> R) -> Option<R> {
         lock(&self.players).get(&id(player)).map(f)
+    }
+
+    /// The language of the player's game; empty until the client has told it.
+    pub fn language(&self, player: Uuid) -> String {
+        self.look(player, |p| p.language.clone())
+            .unwrap_or_default()
+    }
+
+    pub fn set_locale(&self, player: Uuid, locale: &str) {
+        // A client names it; more than a language tag is none.
+        if locale.len() <= 16 {
+            self.with(player, |p| p.language = lang::language(locale));
+        }
     }
 
     pub fn session(&self, player: Uuid) -> Option<Arc<Session>> {

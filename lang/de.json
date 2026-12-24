@@ -1,0 +1,51 @@
+{
+  "prefix": "<gold><bold>SoulMenus</bold></gold> <dark_gray>»</dark_gray> ",
+
+  "no_menu_permission": "<red>Du darfst dieses Menü nicht öffnen.</red>",
+  "players_only": "<red>Menüs können nur Spieler öffnen. Nenne einen Spieler:</red> <white>/soulmenus open \\<Menü> \\<Spieler></white>",
+  "unknown_menu": "<red>Das Menü <white><menu></white> gibt es nicht.</red> <gray>Siehe /soulmenus list.</gray>",
+  "not_opened": "<yellow><white><player></white> erfüllt die Bedingungen von <white><menu></white> nicht.</yellow>",
+  "opened": "<gray><white><menu></white> für <white><player></white> geöffnet.</gray>",
+  "exempt": "<red>Mit den Platzhaltern von <white><player></white> lassen sich keine Menüs öffnen.</red>",
+
+  "usage": "<red>Benutzung:</red> <white><command></white>",
+  "arguments": "<red>Dieses Menü braucht seine Angaben:</red> <white><command></white>",
+
+  "help.title": "<gold><bold>SoulMenus</bold></gold> <dark_gray><version> · Befehl anklicken zum Eintippen</dark_gray>",
+  "help.click": "Klicken, um den Befehl einzutippen",
+  "help.open.usage": "open <Menü> [Spieler] [Angaben]",
+  "help.open.about": "ein Menü öffnen",
+  "help.open.as.usage": "open <Menü> <Spieler> as <anderer>",
+  "help.open.as.about": "mit den Platzhaltern eines anderen",
+  "help.list.usage": "list [Seite]",
+  "help.list.about": "alle Menüs auflisten",
+  "help.refresh.usage": "refresh <Menü>",
+  "help.refresh.about": "bei allen neu aufbauen",
+  "help.reload.usage": "reload [Menü]",
+  "help.reload.about": "Einstellungen und Menüs neu laden",
+  "help.meta.usage": "meta <Spieler> <Änderung>",
+  "help.meta.about": "gespeicherte Werte ansehen und ändern",
+  "help.execute.usage": "execute <Spieler> <Aktion>",
+  "help.execute.about": "eine Menü-Aktion ausführen",
+
+  "list.title": "<gold><bold>Menüs</bold></gold> <gray>(<count>) · Seite <page> von <pages></gray>",
+  "list.title.all": "<gold><bold>Menüs</bold></gold> <gray>(<count>)</gray>",
+  "list.empty": "<gray>Noch keine Menüs. Lege eine .yml-Datei in plugins/soulmenus/menus ab und nutze /soulmenus reload.</gray>",
+  "list.click": "Klicken zum Öffnen",
+  "list.previous": "« Zurück",
+  "list.next": "Weiter »",
+  "list.page": "<red>Diese Seite gibt es nicht. Nimm 1 bis <pages> oder all.</red>",
+
+  "reload.running": "<red>Es wird schon neu geladen.</red> <gray>Warte einen Moment.</gray>",
+  "reload.done": "<green><white><count></white> Menüs geladen.</green>",
+  "reload.problem": "<yellow><white><count></white> Menüs geladen, mit 1 Problem:</yellow>",
+  "reload.problems": "<yellow><white><count></white> Menüs geladen, mit <white><problems></white> Problemen:</yellow>",
+  "reload.more": "<gray>… und <count> weitere im Server-Log.</gray>",
+
+  "refresh.done": "<gray><white><menu></white> für <white><count></white> Spieler neu aufgebaut.</gray>",
+  "execute.done": "<gray>Aktion für <white><player></white> ausgeführt.</gray>",
+  "meta.set": "<gray>Der Wert von <white><player></white> ist jetzt <white><value></white>.</gray>",
+  "meta.removed": "<gray>Wert von <white><player></white> entfernt.</gray>",
+  "meta.none": "<gray><white><player></white> hat keinen solchen Wert.</gray>",
+  "error": "<red><reason></red>"
+}

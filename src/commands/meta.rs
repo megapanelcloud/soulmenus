@@ -61,15 +61,17 @@ pub(crate) fn change(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
     let change = inv.string("change").map(str::to_owned);
     let core = Arc::clone(core);
     run_on(Owner::of_entity(player), 0, move |ctx| {
-        let name = escape(&Player::new(player).name()?);
+        let name = Player::new(player).name()?;
+        let player_value = [("player", name.as_str())];
         if let Some(change) = change {
             match change_meta(&core, ctx, player, &change) {
-                Ok(Some(value)) => asker.mini(&format!(
-                    "<gray>The value of <white>{name}</white> is now <white>{}",
-                    escape(&value.to_string())
-                )),
-                Ok(None) => asker.mini(&format!("<gray>Removed the value of <white>{name}")),
-                Err(why) => asker.mini(&format!("<red>{}", escape(&why))),
+                Ok(Some(value)) => asker.tell(
+                    &core,
+                    "meta.set",
+                    &[("player", &name), ("value", &value.to_string())],
+                ),
+                Ok(None) => asker.tell(&core, "meta.removed", &player_value),
+                Err(why) => asker.tell(&core, "error", &[("reason", &why)]),
             }
             return Ok(());
         }
@@ -80,7 +82,7 @@ pub(crate) fn change(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
             if wanted.as_ref().is_none_or(|w| w.as_ref() == Some(&key)) {
                 found = true;
                 asker.mini(&format!(
-                    "<gray>{} <yellow>{}</yellow> <white>{}",
+                    "<dark_gray>-</dark_gray> <white>{}</white> <gray>{}</gray> <gold>{}",
                     escape(&key),
                     value.kind().name(),
                     escape(&value.to_string())
@@ -88,7 +90,7 @@ pub(crate) fn change(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
             }
         }
         if !found {
-            asker.mini(&format!("<gray><white>{name}</white> has no such value."));
+            asker.tell(&core, "meta.none", &player_value);
         }
         Ok(())
     })?;

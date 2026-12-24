@@ -7,7 +7,6 @@ use soulshale_plugin::{Invocation, scheduler::run_on};
 
 use super::{Asker, EXEMPT, Tree, find_menu, menu_argument, node};
 use crate::SoulMenus;
-use crate::logic::markup::escape;
 use crate::logic::menu::fill_args;
 use crate::menus::{self, Opened, Request};
 use crate::state::{self, Core};
@@ -57,11 +56,8 @@ pub(crate) fn open(core: &Arc<Core>, inv: &Invocation<'_>) -> Result<i32> {
         .collect();
     let Some(args) = fill_args(&menu.args, &words) else {
         let names: Vec<String> = menu.args.iter().map(|a| format!("<{}>", a.name)).collect();
-        asker.mini(&format!(
-            "<red>The menu needs its arguments: <white>/soulmenus open {} \\<player> {}",
-            escape(&menu.name),
-            escape(&names.join(" "))
-        ));
+        let line = format!("/soulmenus open {} <player> {}", menu.name, names.join(" "));
+        asker.tell(core, "arguments", &[("command", &line)]);
         return Ok(0);
     };
     let other = asker

@@ -1,0 +1,51 @@
+{
+  "prefix": "<gold><bold>SoulMenus</bold></gold> <dark_gray>»</dark_gray> ",
+
+  "no_menu_permission": "<red>You may not open this menu.</red>",
+  "players_only": "<red>Only players can open menus. Name a player:</red> <white>/soulmenus open \\<menu> \\<player></white>",
+  "unknown_menu": "<red>There is no menu <white><menu></white>.</red> <gray>See /soulmenus list.</gray>",
+  "not_opened": "<yellow><white><player></white> does not meet the requirements of <white><menu></white>.</yellow>",
+  "opened": "<gray>Opened <white><menu></white> for <white><player></white>.</gray>",
+  "exempt": "<red>Menus cannot be opened with the placeholders of <white><player></white>.</red>",
+
+  "usage": "<red>Usage:</red> <white><command></white>",
+  "arguments": "<red>This menu needs its arguments:</red> <white><command></white>",
+
+  "help.title": "<gold><bold>SoulMenus</bold></gold> <dark_gray><version> · click a command to type it</dark_gray>",
+  "help.click": "Click to type this command",
+  "help.open.usage": "open <menu> [player] [arguments]",
+  "help.open.about": "open a menu",
+  "help.open.as.usage": "open <menu> <player> as <other>",
+  "help.open.as.about": "with another player's placeholders",
+  "help.list.usage": "list [page]",
+  "help.list.about": "list the menus",
+  "help.refresh.usage": "refresh <menu>",
+  "help.refresh.about": "refresh it for everybody",
+  "help.reload.usage": "reload [menu]",
+  "help.reload.about": "read config and menus again",
+  "help.meta.usage": "meta <player> <change>",
+  "help.meta.about": "see and change stored values",
+  "help.execute.usage": "execute <player> <action>",
+  "help.execute.about": "run a menu action",
+
+  "list.title": "<gold><bold>Menus</bold></gold> <gray>(<count>) · page <page> of <pages></gray>",
+  "list.title.all": "<gold><bold>Menus</bold></gold> <gray>(<count>)</gray>",
+  "list.empty": "<gray>There are no menus yet. Put a .yml file into plugins/soulmenus/menus and run /soulmenus reload.</gray>",
+  "list.click": "Click to open",
+  "list.previous": "« Previous",
+  "list.next": "Next »",
+  "list.page": "<red>There is no such page. Use 1 to <pages>, or all.</red>",
+
+  "reload.running": "<red>A reload is running already.</red> <gray>Wait a moment.</gray>",
+  "reload.done": "<green>Loaded <white><count></white> menus.</green>",
+  "reload.problem": "<yellow>Loaded <white><count></white> menus, with 1 problem:</yellow>",
+  "reload.problems": "<yellow>Loaded <white><count></white> menus, with <white><problems></white> problems:</yellow>",
+  "reload.more": "<gray>… and <count> more in the server log.</gray>",
+
+  "refresh.done": "<gray>Refreshed <white><menu></white> for <white><count></white> players.</gray>",
+  "execute.done": "<gray>Ran the action for <white><player></white>.</gray>",
+  "meta.set": "<gray>The value of <white><player></white> is now <white><value></white>.</gray>",
+  "meta.removed": "<gray>Removed the value of <white><player></white>.</gray>",
+  "meta.none": "<gray><white><player></white> has no such value.</gray>",
+  "error": "<red><reason></red>"
+}

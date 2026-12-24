@@ -2,7 +2,8 @@
 
 use soulshale_plugin::Text;
 
-use crate::logic::markup::{Mode, escape};
+use crate::logic::lang;
+use crate::logic::markup::Mode;
 use crate::logic::menu::Click;
 
 pub const DEFAULTS: &str = include_str!("../config.toml");
@@ -113,13 +114,15 @@ impl Settings {
     }
 }
 
-/// A message of the config with its `<name>` values, which show as plain text; `None` when it
-/// is turned off.
-pub fn message(config: &impl Source, key: &str, values: &[(&str, &str)]) -> Option<Text> {
-    let mut text = config.string(&format!("messages.{key}"))?;
-    for (name, value) in values {
-        text = text.replace(&format!("<{name}>"), &escape(value));
-    }
+/// A message for a reader of a language; `None` when it is turned off.
+pub fn message(
+    config: &impl Source,
+    language: &str,
+    key: &str,
+    values: &[(&str, &str)],
+) -> Option<Text> {
+    let own = config.string(&format!("messages.{key}"));
+    let text = lang::message(own.as_deref(), language, key, values);
     (!text.is_empty()).then(|| Text::mini(&text))
 }
 
@@ -172,14 +175,10 @@ mod tests {
     }
 
     #[test]
-    fn values_of_messages_are_plain_text() {
-        let map = Map(HashMap::from([
-            ("messages.a", "<red>No <white><menu></white>"),
-            ("messages.off", ""),
-        ]));
-        let text = message(&map, "a", &[("menu", "<gold>x")]).unwrap();
-        assert!(text.as_str().contains("<gold>x"), "{}", text.as_str());
-        assert_eq!(message(&map, "off", &[]), None);
+    fn empty_messages_send_nothing() {
+        let map = Map(HashMap::from([("messages.opened", "")]));
+        assert_eq!(message(&map, "en", "opened", &[]), None);
+        assert!(message(&map, "en", "exempt", &[]).is_some());
     }
 
     #[test]
