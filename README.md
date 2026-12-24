@@ -11,8 +11,7 @@ is not affiliated with its authors. What differs is listed in [docs/MIGRATING.md
 
 ![The example main menu, profile and shop](docs/images/menus.png)
 
-*The example menus `/menu`, the profile and `/levelshop` on a test server, seen with the free
-[Minecraft web client](https://github.com/zardoy/minecraft-web-client), not with Mojang's client.*
+*The example menus `/menu`, the profile and `/levelshop` on a test server.*
 
 > [!TIP]
 > **Need a Minecraft server?** Host your Soulshale server at [MegaPanel](https://megapanel.cloud/): free Soulshale package, plugins, console and backups in one panel.
